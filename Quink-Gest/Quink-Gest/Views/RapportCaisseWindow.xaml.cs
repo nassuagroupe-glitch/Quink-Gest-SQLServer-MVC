@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -41,16 +41,18 @@ namespace QuinkGest.Views
             var totalDepenses = depenses.Sum(d => d.Montant);
             var soldeNet = totalVentes - totalDepenses;
 
-            TexteTotalVentes.Text = $"Total des ventes : {totalVentes:N0} F ({ventes.Count} vente(s))";
-            TexteTotalDepenses.Text = $"Total des dépenses : {totalDepenses:N0} F ({depenses.Count} dépense(s))";
-            TexteSoldeNet.Text = $"Solde net de caisse : {soldeNet:N0} F";
+            TexteTotalVentes.Text = $"{totalVentes:N0} F";
+            TexteDetailVentes.Text = $"{ventes.Count} vente(s)";
+            TexteTotalDepenses.Text = $"{totalDepenses:N0} F";
+            TexteDetailDepenses.Text = $"{depenses.Count} dépense(s)";
+            TexteSoldeNet.Text = $"{soldeNet:N0} F";
 
             var parMode = ventes
                 .GroupBy(v => v.ModePaiement)
                 .Select(g => $"{g.Key} : {g.Sum(v => v.MontantTotal):N0} F")
                 .ToList();
             TexteParMode.Text = parMode.Count > 0
-                ? "Répartition par mode de paiement : " + string.Join("   |   ", parMode)
+                ? string.Join("   ·   ", parMode)
                 : "Aucune vente pour cette date";
         }
     }

@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using QuinkGest.Controllers;
 
 namespace QuinkGest.Views
@@ -12,7 +12,8 @@ namespace QuinkGest.Views
             InitializeComponent();
             var ventes = _controller.HistoriqueDuJour();
             GrilleVentes.ItemsSource = ventes;
-            TexteTotal.Text = $"Total du jour : {_controller.TotalVenduAujourdhui():N0} F ({ventes.Count} vente(s))";
+            TexteTotal.Text = $"{_controller.TotalVenduAujourdhui():N0} F";
+            TexteDetailTotal.Text = $"{ventes.Count} vente(s) enregistrée(s)";
         }
     }
 }

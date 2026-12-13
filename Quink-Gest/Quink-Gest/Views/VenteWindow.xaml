@@ -1,48 +1,88 @@
 <Window x:Class="QuinkGest.Views.VenteWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Nouvelle vente" Height="600" Width="800"
+        Title="Nouvelle vente" Height="680" Width="1060" MinHeight="520" MinWidth="860"
+        Style="{StaticResource FenetreApp}"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="16">
+    <Grid Margin="28,24,28,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
 
-        <GroupBox Header="Ajouter un produit au panier" Grid.Row="0" Padding="8" Margin="0,0,0,8">
-            <WrapPanel>
-                <ComboBox x:Name="ChampProduit" Width="220" Margin="4" DisplayMemberPath="Nom"/>
-                <TextBox x:Name="ChampQuantite" Width="90" Margin="4" Tag="Quantité"/>
-                <Button x:Name="BoutonAjouterPanier" Content="Ajouter au panier" Margin="4" Padding="8,4"
-                        Click="BoutonAjouterPanier_Click"/>
-            </WrapPanel>
-        </GroupBox>
-
-        <DataGrid x:Name="GrillePanier" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Produit" Binding="{Binding NomProduit}" Width="200"/>
-                <DataGridTextColumn Header="Unité" Binding="{Binding Unite}" Width="80"/>
-                <DataGridTextColumn Header="Quantité" Binding="{Binding Quantite}" Width="90"/>
-                <DataGridTextColumn Header="Prix unitaire" Binding="{Binding PrixUnitaire}" Width="100"/>
-            </DataGrid.Columns>
-        </DataGrid>
-
-        <StackPanel Grid.Row="2" Margin="0,12,0,0">
-            <TextBlock x:Name="TexteTotal" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
-
-            <WrapPanel>
-                <ComboBox x:Name="ChampClient" Width="180" Margin="4" IsEditable="True" DisplayMemberPath="Nom"
-                          Text="Client comptoir"/>
-                <ComboBox x:Name="ChampModePaiement" Width="140" Margin="4">
-                    <ComboBoxItem Content="Espèces" IsSelected="True"/>
-                    <ComboBoxItem Content="Mobile Money"/>
-                    <ComboBoxItem Content="Chèque"/>
-                    <ComboBoxItem Content="Crédit"/>
-                </ComboBox>
-                <Button x:Name="BoutonValider" Content="Valider la vente" Margin="4" Padding="8,4"
-                        Click="BoutonValider_Click"/>
-            </WrapPanel>
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,20">
+            <TextBlock Text="Nouvelle vente" Style="{StaticResource TitrePage}"/>
+            <TextBlock Text="Ajoutez les articles au panier puis validez l'encaissement." Style="{StaticResource SousTitrePage}"/>
         </StackPanel>
+
+        <!-- Panier -->
+        <Grid Grid.Row="1" Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <GroupBox Header="Ajouter un produit au panier" Grid.Row="0" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="ChampProduit" Grid.Column="0" Margin="4" DisplayMemberPath="Nom"
+                              ToolTip="Produit"/>
+                    <TextBox x:Name="ChampQuantite" Grid.Column="1" Margin="4" Tag="Quantité"/>
+                    <Button x:Name="BoutonAjouterPanier" Grid.Column="2" Content="Ajouter au panier" Margin="4"
+                            Click="BoutonAjouterPanier_Click"/>
+                </Grid>
+            </GroupBox>
+
+            <DataGrid x:Name="GrillePanier" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Produit" Binding="{Binding NomProduit}" Width="*"/>
+                    <DataGridTextColumn Header="Unité" Binding="{Binding Unite}" Width="90"/>
+                    <DataGridTextColumn Header="Quantité" Binding="{Binding Quantite}" Width="100"/>
+                    <DataGridTextColumn Header="Prix unitaire" Binding="{Binding PrixUnitaire, StringFormat={}{0:#,0.##} F}" Width="130"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!-- Récapitulatif & encaissement -->
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Carte}" Padding="22" VerticalAlignment="Stretch">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Récapitulatif" Style="{StaticResource TitreSection}"/>
+                    <Border Background="{StaticResource PrimaireDoux}" CornerRadius="10" Padding="18,16" Margin="0,4,0,22">
+                        <StackPanel>
+                            <TextBlock Text="TOTAL À PAYER" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Primaire}"/>
+                            <TextBlock x:Name="TexteTotal" Text="0 F" FontSize="32" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Texte}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Client" Style="{StaticResource Libelle}"/>
+                    <ComboBox x:Name="ChampClient" Margin="0,0,0,16" IsEditable="True" DisplayMemberPath="Nom"
+                              Text="Client comptoir"/>
+
+                    <TextBlock Text="Mode de paiement" Style="{StaticResource Libelle}"/>
+                    <ComboBox x:Name="ChampModePaiement" Margin="0,0,0,16">
+                        <ComboBoxItem Content="Espèces" IsSelected="True"/>
+                        <ComboBoxItem Content="Mobile Money"/>
+                        <ComboBoxItem Content="Chèque"/>
+                        <ComboBoxItem Content="Crédit"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <Button x:Name="BoutonValider" DockPanel.Dock="Bottom" Content="Valider la vente"
+                        Padding="16,12" FontSize="14" VerticalAlignment="Bottom"
+                        Click="BoutonValider_Click"/>
+                <Grid/>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

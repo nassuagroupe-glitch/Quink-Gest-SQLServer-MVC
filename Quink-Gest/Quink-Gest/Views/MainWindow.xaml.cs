@@ -1,3 +1,5 @@
+using System;
+using System.Globalization;
 using System.Windows;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -17,8 +19,22 @@ namespace QuinkGest.Views
         {
             InitializeComponent();
             _utilisateurConnecte = utilisateur;
-            TexteBienvenue.Text = $"Bienvenue, {utilisateur.NomComplet} ({utilisateur.Role})";
-            TexteVenteJour.Text = $"Total vendu aujourd'hui : {_venteController.TotalVenduAujourdhui():N0} F";
+            var nom = string.IsNullOrWhiteSpace(utilisateur.NomComplet) ? utilisateur.NomUtilisateur : utilisateur.NomComplet;
+            TexteBienvenue.Text = $"Bonjour, {nom}";
+            TexteUtilisateur.Text = nom;
+            TexteRole.Text = utilisateur.Role switch
+            {
+                "gerant" => "Gérant",
+                "vendeur" => "Vendeur",
+                _ => utilisateur.Role
+            };
+            TexteInitiale.Text = string.IsNullOrEmpty(nom) ? "?" : nom.Substring(0, 1).ToUpperInvariant();
+
+            var culture = new CultureInfo("fr-FR");
+            var date = DateTime.Now.ToString("dddd d MMMM yyyy", culture);
+            TexteDate.Text = culture.TextInfo.ToUpper(date[0]) + date.Substring(1);
+
+            TexteVenteJour.Text = $"{_venteController.TotalVenduAujourdhui():N0} F";
         }
 
         private void BoutonVente_Click(object sender, RoutedEventArgs e) =>

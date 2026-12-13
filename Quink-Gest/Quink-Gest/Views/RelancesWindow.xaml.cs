@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
@@ -54,7 +54,8 @@ namespace QuinkGest.Views
                 .ToList();
 
             GrilleRelances.ItemsSource = lignes;
-            TexteResume.Text = $"{lignes.Count} client(s) à relancer — total dû : {lignes.Sum(l => l.Vente.Solde):N0} F";
+            TexteResume.Text = $"{lignes.Sum(l => l.Vente.Solde):N0} F";
+            TexteDetailResume.Text = $"{lignes.Count} client(s) à relancer";
         }
 
         private void GrilleRelances_SelectionChanged(object sender, SelectionChangedEventArgs e)

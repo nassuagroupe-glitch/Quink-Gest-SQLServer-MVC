@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
@@ -24,7 +24,8 @@ namespace QuinkGest.Views
         {
             var credits = _controller.CreditsEnCours();
             GrilleCredits.ItemsSource = credits;
-            TexteTotalCredit.Text = $"Total des crédits en cours : {credits.Sum(v => v.Solde):N0} F ({credits.Count} vente(s))";
+            TexteTotalCredit.Text = $"{credits.Sum(v => v.Solde):N0} F";
+            TexteDetailCredit.Text = $"{credits.Count} vente(s) à crédit non soldée(s)";
         }
 
         private void GrilleCredits_SelectionChanged(object sender, SelectionChangedEventArgs e)

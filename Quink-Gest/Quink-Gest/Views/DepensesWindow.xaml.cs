@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -23,7 +23,7 @@ namespace QuinkGest.Views
         private void ChargerDepenses()
         {
             GrilleDepenses.ItemsSource = _controller.ChargerToutesLesDepenses();
-            TexteTotalMois.Text = $"Total des dépenses ce mois-ci : {_controller.TotalDuMoisEnCours():N0} F";
+            TexteTotalMois.Text = $"{_controller.TotalDuMoisEnCours():N0} F";
         }
 
         private void BoutonAjouter_Click(object sender, RoutedEventArgs e)

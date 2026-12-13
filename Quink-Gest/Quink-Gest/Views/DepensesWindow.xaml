@@ -1,34 +1,55 @@
 <Window x:Class="QuinkGest.Views.DepensesWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Dépenses" Height="520" Width="720"
+        Title="Dépenses" Height="680" Width="900" MinHeight="500" MinWidth="720"
+        Style="{StaticResource FenetreApp}"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="16">
+    <Grid Margin="28,24,28,28">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <GroupBox Header="Nouvelle dépense" Grid.Row="0" Padding="8" Margin="0,0,0,8">
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Dépenses" Style="{StaticResource TitrePage}"/>
+                <TextBlock Text="Enregistrez les charges et frais courants du commerce." Style="{StaticResource SousTitrePage}"/>
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource Carte}" MinWidth="230">
+                <DockPanel>
+                    <Border Style="{StaticResource AccentKpi}" Background="{StaticResource Danger}"/>
+                    <StackPanel>
+                        <TextBlock Text="Total du mois en cours" Style="{StaticResource KpiLibelle}"/>
+                        <TextBlock x:Name="TexteTotalMois" Style="{StaticResource KpiValeur}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <GroupBox Header="Nouvelle dépense" Grid.Row="1" Margin="0,0,0,14">
             <WrapPanel>
-                <TextBox x:Name="ChampDescription" Width="180" Margin="4" Tag="Description"/>
-                <TextBox x:Name="ChampCategorie" Width="130" Margin="4" Tag="Catégorie"/>
-                <TextBox x:Name="ChampMontant" Width="100" Margin="4" Tag="Montant"/>
-                <Button x:Name="BoutonAjouter" Content="Ajouter" Margin="4" Padding="8,4" Click="BoutonAjouter_Click"/>
-                <Button x:Name="BoutonSupprimer" Content="Supprimer" Margin="4" Padding="8,4" IsEnabled="False" Click="BoutonSupprimer_Click"/>
+                <TextBox x:Name="ChampDescription" Width="230" Margin="4" Tag="Description"/>
+                <TextBox x:Name="ChampCategorie" Width="150" Margin="4" Tag="Catégorie"/>
+                <TextBox x:Name="ChampMontant" Width="120" Margin="4" Tag="Montant"/>
+                <Button x:Name="BoutonAjouter" Content="Ajouter" Margin="4" Click="BoutonAjouter_Click"/>
+                <Button x:Name="BoutonSupprimer" Content="Supprimer" Margin="4" IsEnabled="False"
+                        Style="{StaticResource BoutonDanger}" Click="BoutonSupprimer_Click"/>
             </WrapPanel>
         </GroupBox>
 
-        <TextBlock x:Name="TexteTotalMois" Grid.Row="1" FontSize="14" FontWeight="Bold" Margin="0,0,0,8"/>
-
-        <DataGrid x:Name="GrilleDepenses" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+        <DataGrid x:Name="GrilleDepenses" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" SelectionChanged="GrilleDepenses_SelectionChanged">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Date" Binding="{Binding DateDepense, StringFormat=dd/MM/yyyy}" Width="100"/>
-                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="220"/>
-                <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="150"/>
-                <DataGridTextColumn Header="Montant" Binding="{Binding Montant}" Width="100"/>
+                <DataGridTextColumn Header="Date" Binding="{Binding DateDepense, StringFormat=dd/MM/yyyy}" Width="110"/>
+                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="2*"/>
+                <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="*"/>
+                <DataGridTextColumn Header="Montant" Binding="{Binding Montant, StringFormat={}{0:#,0.##} F}" Width="130"/>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

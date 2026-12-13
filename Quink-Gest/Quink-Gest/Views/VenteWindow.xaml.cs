@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -29,7 +29,7 @@ namespace QuinkGest.Views
         {
             GrillePanier.ItemsSource = null;
             GrillePanier.ItemsSource = _controller.Panier;
-            TexteTotal.Text = $"Total : {_controller.Total:N0} F";
+            TexteTotal.Text = $"{_controller.Total:N0} F";
         }
 
         private void BoutonAjouterPanier_Click(object sender, RoutedEventArgs e)

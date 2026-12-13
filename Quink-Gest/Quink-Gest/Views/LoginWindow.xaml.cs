@@ -33,6 +33,7 @@ namespace QuinkGest.Views
             if (!succes || utilisateur == null)
             {
                 TexteMessage.Text = message;
+                ZoneMessage.Visibility = Visibility.Visible;
                 return;
             }
 
