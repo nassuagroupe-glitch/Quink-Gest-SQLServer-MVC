@@ -5,6 +5,7 @@ publish/
 installer/*.msi
 installer/*.exe
 installer/*.wixpdb
+installer/prereqs/
 .wix/
 
 # Visual Studio / Rider

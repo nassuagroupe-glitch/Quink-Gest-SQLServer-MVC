@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
-     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Bundle Name="QuinkGest"
           Manufacturer="SAM Quincaillerie"
-          Version="1.1.0"
+          Version="1.1.1"
           UpgradeCode="6a1f2e9b-2f3a-4a3a-9b6a-5e0e6d0c2b41"
           IconSourceFile="..\publish\Quink-Gest.ico">
 
@@ -11,8 +12,30 @@
       <bal:WixStandardBootstrapperApplication Theme="rtfLicense" LicenseFile="License.rtf" />
     </BootstrapperApplication>
 
+    <!-- QuinkGest se connecte à (localdb)\MSSQLLocalDB : instance automatique fournie par
+         SQL Server Express LocalDB 2016 (13.0) et versions ultérieures. -->
+    <util:RegistrySearch Id="RechercheLocalDB13" Variable="LocalDB13Installe" Result="exists" Bitness="always64"
+                         Root="HKLM" Key="SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions\13.0" />
+    <util:RegistrySearch Id="RechercheLocalDB14" Variable="LocalDB14Installe" Result="exists" Bitness="always64"
+                         Root="HKLM" Key="SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions\14.0" />
+    <util:RegistrySearch Id="RechercheLocalDB15" Variable="LocalDB15Installe" Result="exists" Bitness="always64"
+                         Root="HKLM" Key="SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions\15.0" />
+    <util:RegistrySearch Id="RechercheLocalDB16" Variable="LocalDB16Installe" Result="exists" Bitness="always64"
+                         Root="HKLM" Key="SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions\16.0" />
+    <util:RegistrySearch Id="RechercheLocalDB17" Variable="LocalDB17Installe" Result="exists" Bitness="always64"
+                         Root="HKLM" Key="SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions\17.0" />
+
     <Chain>
-      <MsiPackage SourceFile="QuinkGest-Setup.msi" />
+      <!-- Prérequis : SQL Server 2025 Express LocalDB (prereqs\SqlLocalDB.msi, fr-FR) (installation machine, demande l'élévation).
+           Ignoré si une version compatible est déjà présente. Permanent : désinstaller QuinkGest
+           ne supprime pas LocalDB, qui contient les données et peut servir à d'autres logiciels. -->
+      <MsiPackage Id="SqlLocalDB" SourceFile="prereqs\SqlLocalDB.msi"
+                  Permanent="yes" Vital="yes" Visible="yes"
+                  InstallCondition="NOT (LocalDB13Installe OR LocalDB14Installe OR LocalDB15Installe OR LocalDB16Installe OR LocalDB17Installe)">
+        <MsiProperty Name="IACCEPTSQLLOCALDBLICENSETERMS" Value="YES" />
+      </MsiPackage>
+
+      <MsiPackage Id="QuinkGest" SourceFile="QuinkGest-Setup.msi" />
     </Chain>
   </Bundle>
 </Wix>
