@@ -9,14 +9,14 @@ namespace QuinkGest.Views
     /// Vue de vente au comptoir : composition du panier puis validation.
     /// Ne fait aucun accès SQLite direct, tout passe par VenteController.
     /// </summary>
-    public partial class VenteWindow : Window
+    public partial class VentePage : UserControl
     {
         private readonly VenteController _controller = new VenteController();
         private readonly ProduitController _produitController = new ProduitController();
         private readonly ClientController _clientController = new ClientController();
         private readonly Utilisateur _utilisateurConnecte;
 
-        public VenteWindow(Utilisateur utilisateur)
+        public VentePage(Utilisateur utilisateur)
         {
             InitializeComponent();
             _utilisateurConnecte = utilisateur;
@@ -65,8 +65,13 @@ namespace QuinkGest.Views
 
             if (succes)
             {
+                // Page prête pour la vente suivante : stocks rechargés, client et paiement remis par défaut.
+                ChampProduit.ItemsSource = _produitController.ChargerTousLesProduits();
+                ChampClient.SelectedItem = null;
+                ChampClient.Text = "Client comptoir";
+                ChampModePaiement.SelectedIndex = 0;
+                ChampQuantite.Clear();
                 RafraichirTotal();
-                Close();
             }
         }
     }

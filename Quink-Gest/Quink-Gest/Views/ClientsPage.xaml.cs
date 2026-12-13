@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -9,12 +9,12 @@ namespace QuinkGest.Views
     /// Vue de gestion des clients : ajout, modification, suppression.
     /// Ne fait aucun accès SQL direct.
     /// </summary>
-    public partial class ClientsWindow : Window
+    public partial class ClientsPage : UserControl
     {
         private readonly ClientController _controller = new ClientController();
         private Client? _clientSelectionne;
 
-        public ClientsWindow()
+        public ClientsPage()
         {
             InitializeComponent();
             ChargerClients();

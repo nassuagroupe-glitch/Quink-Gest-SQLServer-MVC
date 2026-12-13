@@ -2,7 +2,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="QuinkGest"
            Manufacturer="SAM Quincaillerie"
-           Version="1.1.0"
+           Version="1.2.0"
            UpgradeCode="e3994eb8-f2ca-4889-a1f4-263f22f949db"
            Language="1036"
            Compressed="yes"

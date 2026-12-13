@@ -9,12 +9,12 @@ namespace QuinkGest.Views
     /// <summary>
     /// Suivi des ventes à crédit non soldées et enregistrement des paiements.
     /// </summary>
-    public partial class CreditWindow : Window
+    public partial class CreditPage : UserControl
     {
         private readonly VenteController _controller = new VenteController();
         private Vente? _venteSelectionnee;
 
-        public CreditWindow()
+        public CreditPage()
         {
             InitializeComponent();
             ChargerCredits();

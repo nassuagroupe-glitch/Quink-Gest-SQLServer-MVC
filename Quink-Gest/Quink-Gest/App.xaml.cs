@@ -23,6 +23,17 @@ namespace QuinkGest
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            // Base partagée (PC + tablette) : %AppData%\QuinkGest\serveur.txt contient le nom
+            // de l'instance SQL Server (ex. « .\SQLEXPRESS »). Sans ce fichier : LocalDB.
+            var fichierServeur = System.IO.Path.Combine(
+                System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "QuinkGest", "serveur.txt");
+            if (System.IO.File.Exists(fichierServeur))
+            {
+                var serveur = System.IO.File.ReadAllText(fichierServeur).Trim();
+                if (serveur.Length > 0) DatabaseHelper.ConfigurerServeurWindows(serveur);
+            }
+
             DatabaseHelper.Initialiser();
         }
 

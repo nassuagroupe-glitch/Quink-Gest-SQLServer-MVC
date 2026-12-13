@@ -13,15 +13,41 @@ namespace QuinkGest.Models.Database
     /// </summary>
     public static class DatabaseHelper
     {
-        // Adapter le nom d'instance si besoin (ex: ".\SQLEXPRESS", "localhost\SQLEXPRESS").
-        private const string ServeurSql = @"(localdb)\MSSQLLocalDB";
         private const string NomBase = "QuinkGest";
 
-        private static string ChaineConnexionMaster =>
-            $"Server={ServeurSql};Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
+        /// <summary>
+        /// Chaîne de connexion à la base QuinkGest. Par défaut : LocalDB (poste seul).
+        /// Pour partager la base (PC + tablette), l'application appelle Configurer()
+        /// au démarrage avec l'adresse du serveur SQL Server.
+        /// </summary>
+        public static string ChaineConnexion { get; private set; } =
+            $@"Server=(localdb)\MSSQLLocalDB;Database={NomBase};Trusted_Connection=True;TrustServerCertificate=True;";
 
-        public static string ChaineConnexion =>
-            $"Server={ServeurSql};Database={NomBase};Trusted_Connection=True;TrustServerCertificate=True;";
+        private static string ChaineConnexionMaster =>
+            new SqlConnectionStringBuilder(ChaineConnexion) { InitialCatalog = "master" }.ConnectionString;
+
+        /// <summary>Connexion Windows à un serveur SQL Server (ex : ".\SQLEXPRESS").</summary>
+        public static void ConfigurerServeurWindows(string serveur) =>
+            ChaineConnexion = new SqlConnectionStringBuilder
+            {
+                DataSource = serveur,
+                InitialCatalog = NomBase,
+                IntegratedSecurity = true,
+                TrustServerCertificate = true
+            }.ConnectionString;
+
+        /// <summary>Connexion par compte SQL (ex : tablette Android → "192.168.1.10,14330").</summary>
+        public static void ConfigurerServeurSql(string serveur, string utilisateur, string motDePasse) =>
+            ChaineConnexion = new SqlConnectionStringBuilder
+            {
+                DataSource = serveur,
+                InitialCatalog = NomBase,
+                UserID = utilisateur,
+                Password = motDePasse,
+                Encrypt = SqlConnectionEncryptOption.Optional,
+                TrustServerCertificate = true,
+                ConnectTimeout = 10
+            }.ConnectionString;
 
         public static SqlConnection ObtenirConnexion()
         {

@@ -1,9 +1,6 @@
-<Window x:Class="QuinkGest.Views.DepensesWindow"
+﻿<UserControl x:Class="QuinkGest.Views.DepensesPage"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Dépenses" Height="680" Width="900" MinHeight="500" MinWidth="720"
-        Style="{StaticResource FenetreApp}"
-        WindowStartupLocation="CenterScreen">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="28,24,28,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -53,4 +50,4 @@
             </DataGrid.Columns>
         </DataGrid>
     </Grid>
-</Window>
+</UserControl>

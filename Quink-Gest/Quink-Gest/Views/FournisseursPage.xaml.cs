@@ -1,14 +1,15 @@
-using System.Windows;
+﻿using System.Windows;
+using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
 
 namespace QuinkGest.Views
 {
-    public partial class FournisseursWindow : Window
+    public partial class FournisseursPage : UserControl
     {
         private readonly FournisseurController _controller = new FournisseurController();
 
-        public FournisseursWindow()
+        public FournisseursPage()
         {
             InitializeComponent();
             ChargerFournisseurs();

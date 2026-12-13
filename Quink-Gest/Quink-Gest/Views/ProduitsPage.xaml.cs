@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -9,13 +9,13 @@ namespace QuinkGest.Views
     /// Vue de gestion du catalogue / stock : ajout de produits
     /// et réapprovisionnement. Ne fait aucun accès SQLite direct.
     /// </summary>
-    public partial class ProduitsWindow : Window
+    public partial class ProduitsPage : UserControl
     {
         private readonly ProduitController _controller = new ProduitController();
         private readonly FournisseurController _fournisseurController = new FournisseurController();
         private Produit? _produitSelectionne;
 
-        public ProduitsWindow()
+        public ProduitsPage()
         {
             InitializeComponent();
             ChargerProduits();

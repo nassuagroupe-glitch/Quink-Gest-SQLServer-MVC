@@ -21,13 +21,13 @@ namespace QuinkGest.Views
     /// Liste les clients ayant un crédit en cours, triés par ancienneté de dette,
     /// pour permettre le suivi des relances de paiement.
     /// </summary>
-    public partial class RelancesWindow : Window
+    public partial class RelancesPage : UserControl
     {
         private readonly VenteController _venteController = new VenteController();
         private readonly ClientController _clientController = new ClientController();
         private LigneRelance? _ligneSelectionnee;
 
-        public RelancesWindow()
+        public RelancesPage()
         {
             InitializeComponent();
             ChargerRelances();

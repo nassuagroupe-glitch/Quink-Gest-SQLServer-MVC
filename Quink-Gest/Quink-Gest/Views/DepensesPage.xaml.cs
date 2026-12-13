@@ -9,12 +9,12 @@ namespace QuinkGest.Views
     /// Vue de gestion des dépenses : ajout, suppression, total du mois en cours.
     /// Ne fait aucun accès SQL direct.
     /// </summary>
-    public partial class DepensesWindow : Window
+    public partial class DepensesPage : UserControl
     {
         private readonly DepenseController _controller = new DepenseController();
         private Depense? _depenseSelectionnee;
 
-        public DepensesWindow()
+        public DepensesPage()
         {
             InitializeComponent();
             ChargerDepenses();

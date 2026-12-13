@@ -1,13 +1,14 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using QuinkGest.Controllers;
 
 namespace QuinkGest.Views
 {
-    public partial class HistoriqueVentesWindow : Window
+    public partial class HistoriqueVentesPage : UserControl
     {
         private readonly VenteController _controller = new VenteController();
 
-        public HistoriqueVentesWindow()
+        public HistoriqueVentesPage()
         {
             InitializeComponent();
             var ventes = _controller.HistoriqueDuJour();

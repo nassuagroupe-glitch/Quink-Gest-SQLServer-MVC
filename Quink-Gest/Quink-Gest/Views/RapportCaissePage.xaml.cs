@@ -9,12 +9,12 @@ namespace QuinkGest.Views
     /// <summary>
     /// Rapport de caisse : ventes, dépenses et solde net pour une date donnée.
     /// </summary>
-    public partial class RapportCaisseWindow : Window
+    public partial class RapportCaissePage : UserControl
     {
         private readonly VenteController _venteController = new VenteController();
         private readonly DepenseController _depenseController = new DepenseController();
 
-        public RapportCaisseWindow()
+        public RapportCaissePage()
         {
             InitializeComponent();
             SelecteurDate.SelectedDate = DateTime.Today;

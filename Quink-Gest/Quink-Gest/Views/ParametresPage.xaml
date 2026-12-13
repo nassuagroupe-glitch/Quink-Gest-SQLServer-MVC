@@ -1,9 +1,6 @@
-<Window x:Class="QuinkGest.Views.ParametresWindow"
+﻿<UserControl x:Class="QuinkGest.Views.ParametresPage"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Paramètres" Height="720" Width="900" MinHeight="560" MinWidth="720"
-        Style="{StaticResource FenetreApp}"
-        WindowStartupLocation="CenterScreen">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="28,24,28,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -53,4 +50,4 @@
             </DataGrid.Columns>
         </DataGrid>
     </Grid>
-</Window>
+</UserControl>

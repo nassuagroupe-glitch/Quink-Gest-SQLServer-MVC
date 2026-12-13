@@ -1,26 +1,32 @@
 using System;
-using System.Globalization;
+using System.Collections.Generic;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
 
 namespace QuinkGest.Views
 {
     /// <summary>
-    /// Vue principale : tableau de bord donnant accès aux modules
-    /// (vente, produits/stock, fournisseurs, historique, alertes).
+    /// Fenêtre principale : menu latéral de navigation et zone de contenu
+    /// dans laquelle s'affichent le tableau de bord et les modules (pages).
     /// </summary>
     public partial class MainWindow : Window
     {
         private readonly Utilisateur _utilisateurConnecte;
-        private readonly VenteController _venteController = new VenteController();
+        private readonly Dictionary<RadioButton, Func<FrameworkElement>> _pages;
+        private readonly Dictionary<string, RadioButton> _modules;
+
+        // La page de vente est conservée pour ne pas perdre un panier en cours en changeant de module.
+        private VentePage? _pageVente;
 
         public MainWindow(Utilisateur utilisateur)
         {
             InitializeComponent();
             _utilisateurConnecte = utilisateur;
+
             var nom = string.IsNullOrWhiteSpace(utilisateur.NomComplet) ? utilisateur.NomUtilisateur : utilisateur.NomComplet;
-            TexteBienvenue.Text = $"Bonjour, {nom}";
             TexteUtilisateur.Text = nom;
             TexteRole.Text = utilisateur.Role switch
             {
@@ -30,30 +36,81 @@ namespace QuinkGest.Views
             };
             TexteInitiale.Text = string.IsNullOrEmpty(nom) ? "?" : nom.Substring(0, 1).ToUpperInvariant();
 
-            var culture = new CultureInfo("fr-FR");
-            var date = DateTime.Now.ToString("dddd d MMMM yyyy", culture);
-            TexteDate.Text = culture.TextInfo.ToUpper(date[0]) + date.Substring(1);
+            _pages = new Dictionary<RadioButton, Func<FrameworkElement>>
+            {
+                [MenuTableauDeBord] = CreerTableauDeBord,
+                [MenuVente] = () => _pageVente ??= new VentePage(_utilisateurConnecte),
+                [MenuProduits] = () => new ProduitsPage(),
+                [MenuClients] = () => new ClientsPage(),
+                [MenuFournisseurs] = () => new FournisseursPage(),
+                [MenuDepenses] = () => new DepensesPage(),
+                [MenuHistorique] = () => new HistoriqueVentesPage(),
+                [MenuRapportCaisse] = () => new RapportCaissePage(),
+                [MenuCredits] = () => new CreditPage(),
+                [MenuRelances] = () => new RelancesPage(),
+                [MenuAlertes] = () => new AlertesStockPage(),
+                [MenuParametres] = () => new ParametresPage(_utilisateurConnecte),
+                [MenuEtablissement] = () => new EtablissementPage()
+            };
 
-            TexteVenteJour.Text = $"{_venteController.TotalVenduAujourdhui():N0} F";
+            _modules = new Dictionary<string, RadioButton>
+            {
+                ["TableauDeBord"] = MenuTableauDeBord,
+                ["Vente"] = MenuVente,
+                ["Produits"] = MenuProduits,
+                ["Historique"] = MenuHistorique,
+                ["RapportCaisse"] = MenuRapportCaisse,
+                ["Credits"] = MenuCredits,
+                ["Relances"] = MenuRelances,
+                ["Alertes"] = MenuAlertes
+            };
+
+            MenuTableauDeBord.IsChecked = true;
         }
 
-        private void BoutonVente_Click(object sender, RoutedEventArgs e) =>
-            new VenteWindow(_utilisateurConnecte).Show();
+        /// <summary>Ouvre un module par son nom (utilisé par les raccourcis du tableau de bord).</summary>
+        public void Naviguer(string module)
+        {
+            if (!_modules.TryGetValue(module, out var element)) return;
+            if (element.IsChecked == true)
+                Afficher(element);
+            else
+                element.IsChecked = true;
+        }
 
-        private void BoutonProduits_Click(object sender, RoutedEventArgs e) => new ProduitsWindow().Show();
-        private void BoutonFournisseurs_Click(object sender, RoutedEventArgs e) => new FournisseursWindow().Show();
-        private void BoutonClients_Click(object sender, RoutedEventArgs e) => new ClientsWindow().Show();
-        private void BoutonHistorique_Click(object sender, RoutedEventArgs e) => new HistoriqueVentesWindow().Show();
-        private void BoutonDepenses_Click(object sender, RoutedEventArgs e) => new DepensesWindow().Show();
-        private void BoutonAlertes_Click(object sender, RoutedEventArgs e) => new AlertesStockWindow().Show();
-        private void BoutonParametres_Click(object sender, RoutedEventArgs e) => new ParametresWindow(_utilisateurConnecte).Show();
-        private void BoutonEtablissement_Click(object sender, RoutedEventArgs e) => new EtablissementWindow().Show();
+        private void Menu_Checked(object sender, RoutedEventArgs e)
+        {
+            if (sender is RadioButton element && _pages != null)
+                Afficher(element);
+        }
 
-        private void BoutonRapportCaisse_Click(object sender, RoutedEventArgs e) => new RapportCaisseWindow().Show();
+        private void Afficher(RadioButton element)
+        {
+            try
+            {
+                ZoneContenu.Content = _pages[element]();
+                Title = $"QuinkGest — {element.Content}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Impossible d'ouvrir « {element.Content} » : {ex.Message}", "Erreur",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
 
-        private void BoutonCredit_Click(object sender, RoutedEventArgs e) => new CreditWindow().Show();
+        private FrameworkElement CreerTableauDeBord()
+        {
+            var page = new TableauDeBordPage(_utilisateurConnecte, Naviguer);
+            page.DonneesChargees += MettreAJourPastilles;
+            return page;
+        }
 
-        private void BoutonRelances_Click(object sender, RoutedEventArgs e) => new RelancesWindow().Show();
+        /// <summary>Pastilles du menu : nombre de produits en alerte et de crédits non soldés.</summary>
+        private void MettreAJourPastilles(TableauDeBord donnees)
+        {
+            AutomationProperties.SetHelpText(MenuAlertes, donnees.NombreAlertes > 0 ? donnees.NombreAlertes.ToString() : "");
+            AutomationProperties.SetHelpText(MenuCredits, donnees.NombreCredits > 0 ? donnees.NombreCredits.ToString() : "");
+        }
 
         private void BoutonDeconnexion_Click(object sender, RoutedEventArgs e)
         {

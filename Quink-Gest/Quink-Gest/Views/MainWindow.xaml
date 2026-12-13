@@ -1,111 +1,84 @@
-<Window x:Class="QuinkGest.Views.MainWindow"
+﻿<Window x:Class="QuinkGest.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="QuinkGest — Tableau de bord" Height="800" Width="1220" MinHeight="680" MinWidth="1040"
+        Title="QuinkGest" Height="860" Width="1360" MinHeight="640" MinWidth="1120"
         Style="{StaticResource FenetreApp}"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
-        <!-- Tuile de module : Content = titre, Tag = icône (URI pack), AutomationProperties.HelpText = description -->
-        <Style x:Key="TuileModule" TargetType="Button">
-            <Setter Property="Background" Value="#F7FFFFFF"/>
-            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
-            <Setter Property="BorderBrush" Value="#E6FFFFFF"/>
+        <!-- Élément du menu : Content = libellé, Tag = icône (URI pack),
+             AutomationProperties.HelpText = pastille (nombre), masquée si vide -->
+        <Style x:Key="ElementMenu" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="Menu"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="8"/>
-            <Setter Property="MinHeight" Value="176"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusArrondi}"/>
-            <Setter Property="RenderTransform">
-                <Setter.Value>
-                    <TranslateTransform/>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Margin" Value="12,1"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
+                    <ControlTemplate TargetType="RadioButton">
                         <Grid>
-                            <Border x:Name="Ombre" CornerRadius="14" Background="White" Opacity="0.9">
-                                <Border.Effect>
-                                    <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270"
-                                                      Opacity="0.18" Color="#0F172A"/>
-                                </Border.Effect>
-                            </Border>
-                            <Border x:Name="Cadre" CornerRadius="14" BorderThickness="1.5"
-                                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                    Padding="20,18">
+                            <Border x:Name="Fond" CornerRadius="8" Background="Transparent" Padding="12,9">
                                 <DockPanel>
-                                    <Border DockPanel.Dock="Top" Width="52" Height="52" CornerRadius="12"
-                                            HorizontalAlignment="Left" Background="{StaticResource PrimaireDoux}">
-                                        <Image Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                               Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <Border x:Name="Pastille" DockPanel.Dock="Right" CornerRadius="9" MinWidth="20" Height="18"
+                                            Padding="6,0" Background="#DC2626" VerticalAlignment="Center">
+                                        <TextBlock Text="{TemplateBinding AutomationProperties.HelpText}" Foreground="White"
+                                                   FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock DockPanel.Dock="Top" Margin="0,16,0,0" FontSize="15" FontWeight="SemiBold"
-                                               TextWrapping="Wrap" Foreground="{TemplateBinding Foreground}"
-                                               Text="{TemplateBinding Content}"/>
-                                    <TextBlock Margin="0,5,0,0" FontSize="12" TextWrapping="Wrap" LineHeight="17"
-                                               Foreground="{TemplateBinding Foreground}" Opacity="0.68"
-                                               Text="{TemplateBinding AutomationProperties.HelpText}"/>
+                                    <Image Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Width="18" Height="18"
+                                           Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center"
+                                               Foreground="{TemplateBinding Foreground}" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                             </Border>
+                            <Border x:Name="Marque" Width="3" HorizontalAlignment="Left" Margin="-12,8,0,8"
+                                    CornerRadius="0,2,2,0" Background="{StaticResource Primaire}" Visibility="Collapsed"/>
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="AutomationProperties.HelpText" Value="">
+                                <Setter TargetName="Pastille" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Ombre" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270"
-                                                          Opacity="0.32" Color="#0F172A"/>
-                                    </Setter.Value>
-                                </Setter>
+                                <Setter TargetName="Fond" Property="Background" Value="#1A2436"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Fond" Property="Background" Value="#1A2436"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Fond" Property="Background" Value="#1E3A8A"/>
+                                <Setter TargetName="Marque" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="{StaticResource Primaire}"/>
-                    <Setter Property="Background" Value="White"/>
-                    <Setter Property="RenderTransform">
-                        <Setter.Value>
-                            <TranslateTransform Y="-3"/>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="RenderTransform">
-                        <Setter.Value>
-                            <TranslateTransform Y="0"/>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
-        <!-- Tuile mise en avant (action la plus fréquente) -->
-        <Style x:Key="TuilePrincipale" TargetType="Button" BasedOn="{StaticResource TuileModule}">
-            <Setter Property="Background" Value="{StaticResource Primaire}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Primaire}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource PrimaireSurvol}"/>
-                    <Setter Property="BorderBrush" Value="{StaticResource PrimaireSurvol}"/>
-                </Trigger>
-            </Style.Triggers>
+        <Style x:Key="SectionMenu" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="26,18,0,6"/>
         </Style>
     </Window.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="64"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- ═════════ Barre supérieure ═════════ -->
-        <Border Grid.Row="0" Background="{StaticResource Marine}" Padding="24,0">
-            <DockPanel LastChildFill="False">
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource Primaire}">
-                        <TextBlock Text="Q" Foreground="White" FontSize="18" FontWeight="Bold"
+        <!-- ═════════ Menu latéral ═════════ -->
+        <Border Grid.Column="0" Background="{StaticResource Marine}">
+            <DockPanel>
+                <!-- Marque -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="24,22,20,8">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource Primaire}">
+                        <TextBlock Text="Q" Foreground="White" FontSize="19" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
@@ -114,147 +87,75 @@
                     </StackPanel>
                 </StackPanel>
 
-                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonBarre}" VerticalAlignment="Center"
-                        Margin="10,0,0,0" ToolTip="Fermer la session" Click="BoutonDeconnexion_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
-                              Stroke="#E2E8F0" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                              StrokeLineJoin="Round"
-                              Data="M9,21 H5 A2,2 0 0 1 3,19 V5 A2,2 0 0 1 5,3 H9 M16,17 L21,12 L16,7 M21,12 H9"/>
-                        <TextBlock Text="Déconnexion" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <!-- Utilisateur + déconnexion -->
+                <Border DockPanel.Dock="Bottom" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="16,14,16,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="8,0,0,12">
+                            <Border Width="36" Height="36" CornerRadius="18" Background="#1E3A8A">
+                                <TextBlock x:Name="TexteInitiale" Foreground="White" FontWeight="SemiBold" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="TexteUtilisateur" Foreground="White" FontSize="13" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                                <TextBlock x:Name="TexteRole" Foreground="#94A3B8" FontSize="11"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Style="{StaticResource BoutonBarre}" HorizontalAlignment="Stretch"
+                                ToolTip="Fermer la session" Click="BoutonDeconnexion_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                                      Stroke="#E2E8F0" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Data="M9,21 H5 A2,2 0 0 1 3,19 V5 A2,2 0 0 1 5,3 H9 M16,17 L21,12 L16,7 M21,12 H9"/>
+                                <TextBlock Text="Déconnexion" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                </Button>
+                </Border>
 
-                <Button x:Name="BoutonEtablissement" DockPanel.Dock="Right" Style="{StaticResource BoutonBarre}"
-                        VerticalAlignment="Center" Margin="10,0,0,0" ToolTip="Logo et coordonnées de l'établissement"
-                        Click="BoutonEtablissement_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="#E2E8F0"
-                              Data="M10,20 V14 H14 V20 H19 V12 H22 L12,3 L2,12 H5 V20 H10 Z"/>
-                        <TextBlock Text="Établissement" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <!-- Navigation -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,4,0,12">
+                        <TextBlock Text="PRINCIPAL" Style="{StaticResource SectionMenu}"/>
+                        <RadioButton x:Name="MenuTableauDeBord" Style="{StaticResource ElementMenu}" Content="Tableau de bord"
+                                     Tag="pack://application:,,,/Assets/IconeTableauDeBord.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuVente" Style="{StaticResource ElementMenu}" Content="Nouvelle vente"
+                                     Tag="pack://application:,,,/Assets/IconeVente.png" Checked="Menu_Checked"/>
+
+                        <TextBlock Text="GESTION" Style="{StaticResource SectionMenu}"/>
+                        <RadioButton x:Name="MenuProduits" Style="{StaticResource ElementMenu}" Content="Produits &amp; stock"
+                                     Tag="pack://application:,,,/Assets/IconeProduits.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuClients" Style="{StaticResource ElementMenu}" Content="Clients"
+                                     Tag="pack://application:,,,/Assets/IconeClients.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuFournisseurs" Style="{StaticResource ElementMenu}" Content="Fournisseurs"
+                                     Tag="pack://application:,,,/Assets/IconeFournisseurs.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuDepenses" Style="{StaticResource ElementMenu}" Content="Dépenses"
+                                     Tag="pack://application:,,,/Assets/IconeDepenses.png" Checked="Menu_Checked"/>
+
+                        <TextBlock Text="SUIVI" Style="{StaticResource SectionMenu}"/>
+                        <RadioButton x:Name="MenuHistorique" Style="{StaticResource ElementMenu}" Content="Historique des ventes"
+                                     Tag="pack://application:,,,/Assets/IconeHistorique.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuRapportCaisse" Style="{StaticResource ElementMenu}" Content="Rapport de caisse"
+                                     Tag="pack://application:,,,/Assets/IconeRapportCaisse.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuCredits" Style="{StaticResource ElementMenu}" Content="Crédits en cours"
+                                     Tag="pack://application:,,,/Assets/IconeCredit.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuRelances" Style="{StaticResource ElementMenu}" Content="Relances"
+                                     Tag="pack://application:,,,/Assets/IconeRelances.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuAlertes" Style="{StaticResource ElementMenu}" Content="Alertes de stock"
+                                     Tag="pack://application:,,,/Assets/IconeAlertes.png" Checked="Menu_Checked"/>
+
+                        <TextBlock Text="ADMINISTRATION" Style="{StaticResource SectionMenu}"/>
+                        <RadioButton x:Name="MenuParametres" Style="{StaticResource ElementMenu}" Content="Paramètres"
+                                     Tag="pack://application:,,,/Assets/IconeParametres.png" Checked="Menu_Checked"/>
+                        <RadioButton x:Name="MenuEtablissement" Style="{StaticResource ElementMenu}" Content="Établissement"
+                                     Tag="pack://application:,,,/Assets/IconeEtablissement.png" Checked="Menu_Checked"/>
                     </StackPanel>
-                </Button>
-
-                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonBarre}" VerticalAlignment="Center"
-                        Margin="10,0,0,0" ToolTip="Commerce, utilisateurs et rôles" Click="BoutonParametres_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <Image Source="/Assets/IconeParametres.png" Width="16" Height="16" VerticalAlignment="Center"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Text="Paramètres" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-
-                <Border DockPanel.Dock="Right" Width="1" Height="28" Background="#334155" Margin="16,0,6,0"/>
-
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="34" Height="34" CornerRadius="17" Background="#1E3A8A">
-                        <TextBlock x:Name="TexteInitiale" Foreground="White" FontWeight="SemiBold" FontSize="14"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="TexteUtilisateur" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="TexteRole" Foreground="#94A3B8" FontSize="11"/>
-                    </StackPanel>
-                </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
-        <!-- ═════════ Contenu ═════════ -->
-        <Grid Grid.Row="1" ClipToBounds="True">
-            <!-- Fond d'écran : photo de la boutique, voilée d'un dégradé pour la lisibilité -->
-            <Image Source="/Assets/FondTableauDeBord.jpg" Stretch="UniformToFill"/>
-            <Rectangle>
-                <Rectangle.Fill>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#D90F172A" Offset="0"/>
-                        <GradientStop Color="#800F172A" Offset="0.38"/>
-                        <GradientStop Color="#4D0F172A" Offset="1"/>
-                    </LinearGradientBrush>
-                </Rectangle.Fill>
-            </Rectangle>
-
-            <Grid Margin="32,28,32,24">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- En-tête : salutation + indicateur du jour -->
-                <Grid Grid.Row="0" Margin="8,0,8,20">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="TexteDate" Foreground="#93C5FD" FontSize="13" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="TexteBienvenue" Foreground="White" FontSize="30" FontWeight="SemiBold"
-                                   Margin="0,4,0,0"/>
-                        <TextBlock Text="Que souhaitez-vous faire aujourd'hui ?" Foreground="#CBD5E1" FontSize="14"
-                                   Margin="0,4,0,0"/>
-                    </StackPanel>
-
-                    <Border Grid.Column="1" Background="#F7FFFFFF" CornerRadius="14" Padding="22,16"
-                            VerticalAlignment="Center" MinWidth="250">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="12"
-                                    Background="{StaticResource SuccesDoux}" Margin="0,0,16,0" VerticalAlignment="Center">
-                                <Path Width="20" Height="20" Stretch="Uniform" Stroke="{StaticResource Succes}"
-                                      StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round" Data="M3,17 L9,11 L13,15 L21,7 M15,7 H21 V13"/>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="VENTES DU JOUR" Style="{StaticResource KpiLibelle}" FontSize="11"/>
-                                <TextBlock x:Name="TexteVenteJour" Style="{StaticResource KpiValeur}" Margin="0,2,0,0"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                </Grid>
-
-                <!-- Modules -->
-                <UniformGrid Grid.Row="1" Columns="5" Rows="2" VerticalAlignment="Top">
-                    <Button Style="{StaticResource TuilePrincipale}" Content="Nouvelle vente"
-                            Tag="pack://application:,,,/Assets/IconeVente.png"
-                            AutomationProperties.HelpText="Encaisser une vente au comptoir"
-                            Click="BoutonVente_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Produits &amp; stock"
-                            Tag="pack://application:,,,/Assets/IconeProduits.png"
-                            AutomationProperties.HelpText="Catalogue, prix et réapprovisionnement"
-                            Click="BoutonProduits_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Clients"
-                            Tag="pack://application:,,,/Assets/IconeClients.png"
-                            AutomationProperties.HelpText="Fichier et coordonnées des clients"
-                            Click="BoutonClients_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Fournisseurs"
-                            Tag="pack://application:,,,/Assets/IconeFournisseurs.png"
-                            AutomationProperties.HelpText="Contacts et approvisionnement"
-                            Click="BoutonFournisseurs_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Historique des ventes"
-                            Tag="pack://application:,,,/Assets/IconeHistorique.png"
-                            AutomationProperties.HelpText="Toutes les ventes de la journée"
-                            Click="BoutonHistorique_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Rapport de caisse"
-                            Tag="pack://application:,,,/Assets/IconeRapportCaisse.png"
-                            AutomationProperties.HelpText="Recettes, dépenses et solde net"
-                            Click="BoutonRapportCaisse_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Dépenses"
-                            Tag="pack://application:,,,/Assets/IconeDepenses.png"
-                            AutomationProperties.HelpText="Charges et frais du commerce"
-                            Click="BoutonDepenses_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Crédits en cours"
-                            Tag="pack://application:,,,/Assets/IconeCredit.png"
-                            AutomationProperties.HelpText="Ventes à crédit et paiements"
-                            Click="BoutonCredit_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Relances"
-                            Tag="pack://application:,,,/Assets/IconeRelances.png"
-                            AutomationProperties.HelpText="Clients à relancer pour paiement"
-                            Click="BoutonRelances_Click"/>
-                    <Button Style="{StaticResource TuileModule}" Content="Alertes de stock"
-                            Tag="pack://application:,,,/Assets/IconeAlertes.png"
-                            AutomationProperties.HelpText="Produits sous le seuil d'alerte"
-                            Click="BoutonAlertes_Click"/>
-                </UniformGrid>
-            </Grid>
-        </Grid>
+        <!-- ═════════ Zone de contenu ═════════ -->
+        <ContentControl x:Name="ZoneContenu" Grid.Column="1" Focusable="False"/>
     </Grid>
 </Window>

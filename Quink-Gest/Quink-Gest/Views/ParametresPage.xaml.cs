@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -9,13 +9,13 @@ namespace QuinkGest.Views
     /// Vue des paramètres : informations du commerce et gestion des utilisateurs.
     /// Ne fait aucun accès SQL direct.
     /// </summary>
-    public partial class ParametresWindow : Window
+    public partial class ParametresPage : UserControl
     {
         private readonly ParametreController _controller = new ParametreController();
         private readonly Utilisateur _utilisateurConnecte;
         private Utilisateur? _utilisateurSelectionne;
 
-        public ParametresWindow(Utilisateur utilisateurConnecte)
+        public ParametresPage(Utilisateur utilisateurConnecte)
         {
             InitializeComponent();
             _utilisateurConnecte = utilisateurConnecte;

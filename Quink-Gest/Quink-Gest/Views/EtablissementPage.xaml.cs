@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using QuinkGest.Controllers;
@@ -12,14 +13,14 @@ namespace QuinkGest.Views
     /// Vue des informations de l'établissement : coordonnées et logo.
     /// Ne fait aucun accès SQL direct.
     /// </summary>
-    public partial class EtablissementWindow : Window
+    public partial class EtablissementPage : UserControl
     {
         private readonly ParametreController _controller = new ParametreController();
         private string _deviseActuelle = "F";
         private string _cheminLogoEnregistre = string.Empty;
         private string? _cheminLogoNouveau;
 
-        public EtablissementWindow()
+        public EtablissementPage()
         {
             InitializeComponent();
             ChargerParametres();

@@ -84,6 +84,44 @@ namespace QuinkGest.Models.Repository
             return Convert.ToDouble(commande.ExecuteScalar());
         }
 
+        /// <summary>Chiffre d'affaires et nombre de ventes par jour calendaire sur la période.</summary>
+        public List<(DateTime jour, double total, int nombre)> TotauxParJour(DateTime debut, DateTime fin)
+        {
+            var liste = new List<(DateTime, double, int)>();
+            using var connexion = DatabaseHelper.ObtenirConnexion();
+            using var commande = connexion.CreateCommand();
+            commande.CommandText = @"SELECT CAST(DateVente AS DATE) AS Jour, SUM(MontantTotal) AS Total, COUNT(*) AS Nombre
+                FROM Ventes WHERE DateVente >= @debut AND DateVente < @fin
+                GROUP BY CAST(DateVente AS DATE) ORDER BY Jour";
+            commande.Parameters.AddWithValue("@debut", debut);
+            commande.Parameters.AddWithValue("@fin", fin);
+            using var lecteur = commande.ExecuteReader();
+            while (lecteur.Read())
+                liste.Add((lecteur.GetDateTime(0), Convert.ToDouble(lecteur[1]), lecteur.GetInt32(2)));
+            return liste;
+        }
+
+        /// <summary>Produits les plus vendus (en montant) sur la période.</summary>
+        public List<(string produit, string unite, double quantite, double montant)> MeilleuresVentes(DateTime debut, DateTime fin, int nombre)
+        {
+            var liste = new List<(string, string, double, double)>();
+            using var connexion = DatabaseHelper.ObtenirConnexion();
+            using var commande = connexion.CreateCommand();
+            commande.CommandText = @"SELECT TOP (@nombre) l.NomProduit, MAX(l.Unite) AS Unite,
+                    SUM(l.Quantite) AS Quantite, SUM(l.Quantite * l.PrixUnitaire) AS Montant
+                FROM LignesVente l INNER JOIN Ventes v ON v.Id = l.VenteId
+                WHERE v.DateVente >= @debut AND v.DateVente < @fin
+                GROUP BY l.NomProduit ORDER BY Montant DESC";
+            commande.Parameters.AddWithValue("@nombre", nombre);
+            commande.Parameters.AddWithValue("@debut", debut);
+            commande.Parameters.AddWithValue("@fin", fin);
+            using var lecteur = commande.ExecuteReader();
+            while (lecteur.Read())
+                liste.Add((lecteur[0]?.ToString() ?? "", lecteur[1]?.ToString() ?? "",
+                           Convert.ToDouble(lecteur[2]), Convert.ToDouble(lecteur[3])));
+            return liste;
+        }
+
         public List<Vente> ListerCreditsEnCours()
         {
             var liste = new List<Vente>();
