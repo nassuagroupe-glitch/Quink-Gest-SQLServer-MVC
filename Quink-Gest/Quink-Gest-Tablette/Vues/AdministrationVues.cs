@@ -1,6 +1,8 @@
 using Microsoft.Maui.Controls.Shapes;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
+using QuinkGest.Models.Database;
+using QuinkGest.Tablette.Pages;
 using QuinkGest.Tablette.Ui;
 using static QuinkGest.Tablette.Vues.Module;
 
@@ -37,23 +39,36 @@ public class ParametresVue : ContentView
 
         _grille = new Tableau(new[]
         {
-            Colonne.De<Utilisateur>("Nom d'utilisateur", GridLength.Star, u => u.NomUtilisateur),
+            Colonne.De<Utilisateur>("Nom d'utilisateur", GridLength.Star, u => u.NomUtilisateur, mobile: Mobile.Titre),
             Colonne.De<Utilisateur>("Nom complet", new GridLength(2, GridUnitType.Star), u => u.NomComplet),
-            Colonne.De<Utilisateur>("Rôle", new GridLength(120), u => u.Role)
+            Colonne.De<Utilisateur>("Rôle", new GridLength(120), u => u.Role, mobile: Mobile.Valeur)
         }, selectionnable: true);
+        var formulaire = new GroupeRepliable("Nouvel utilisateur", U.Rangee(_nomUtilisateur, _motDePasse, _nomComplet, _role,
+            U.Bouton("Créer", async (_, _) => await CreerUtilisateur()), _supprimer));
         _grille.SelectionChangee += (_, o) =>
         {
             _utilisateurSelectionne = o as Utilisateur;
+            if (_utilisateurSelectionne != null) formulaire.Ouvrir();
             _supprimer.IsEnabled = _utilisateurSelectionne != null;
         };
 
+        var serveur = U.BoutonLien(
+            DatabaseHelper.EstLocale ? "Données sur cet appareil · Relier au PC…" : "Données sur le PC · Serveur…",
+            (_, _) => App.Afficher(new ConfigurationServeurPage()));
+        serveur.HorizontalOptions = LayoutOptions.Center;
+        var exemples = U.BoutonSecondaire("Charger 50 produits d'exemple", async (_, _) =>
+        {
+            if (await Boites.Confirmer("Ajouter 50 produits d'exemple au stock de cet appareil ?"))
+                await Boites.Action(Donnees.ProduitsExemple.Charger);
+        });
+        exemples.IsVisible = DatabaseHelper.EstLocale; // jamais dans la base partagée du PC
         Content = Disposition(
             Fixe(Entete("Paramètres", "Informations du commerce et comptes utilisateurs.")),
-            Fixe(U.Groupe("Informations du commerce", U.Rangee(_nomCommerce, _adresse, _telephone, _devise,
+            Fixe(new GroupeRepliable("Informations du commerce", U.Rangee(_nomCommerce, _adresse, _telephone, _devise,
                 U.Bouton("Enregistrer", async (_, _) => await EnregistrerParametres())))),
-            Fixe(U.Groupe("Nouvel utilisateur", U.Rangee(_nomUtilisateur, _motDePasse, _nomComplet, _role,
-                U.Bouton("Créer", async (_, _) => await CreerUtilisateur()), _supprimer))),
-            Remplit(_grille));
+            Fixe(formulaire),
+            Remplit(_grille),
+            Fixe(new VerticalStackLayout { Children = { exemples, serveur } }));
         _ = Charger();
     }
 
@@ -123,21 +138,28 @@ public class EtablissementVue : ContentView
         _telephone.Entree.Keyboard = Keyboard.Telephone;
         var cadreLogo = new Border
         {
-            WidthRequest = 104, HeightRequest = 104, BackgroundColor = Couleurs.SurfaceAlternee, Stroke = Couleurs.Bordure,
+            WidthRequest = Ecran.Selon(104, 64), HeightRequest = Ecran.Selon(104, 64), BackgroundColor = Couleurs.SurfaceAlternee, Stroke = Couleurs.Bordure,
             StrokeThickness = 1, StrokeShape = new RoundRectangle { CornerRadius = 12 },
-            Content = new Label { Text = "Q", FontSize = 40, TextColor = Couleurs.BordureForte, FontAttributes = FontAttributes.Bold,
+            Content = new Label { Text = "Q", FontSize = Ecran.Selon(40, 26), TextColor = Couleurs.BordureForte, FontAttributes = FontAttributes.Bold,
                 HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center }
         };
         var texteLogo = U.Texte("Le logo est enregistré sur le PC : modifiez-le depuis l'application PC (Établissement › Parcourir…).",
             13, Couleurs.TexteSecondaire);
         texteLogo.VerticalOptions = LayoutOptions.Center;
         texteLogo.MaximumWidthRequest = 420;
-        var logo = new HorizontalStackLayout { Spacing = 20, Children = { cadreLogo, texteLogo } };
+        texteLogo.HorizontalOptions = LayoutOptions.Start;
+        var logo = new Grid
+        {
+            ColumnSpacing = Ecran.Selon(20, 12),
+            ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }
+        };
+        logo.Add(cadreLogo, 0);
+        logo.Add(texteLogo, 1);
 
         _nomCommerce.Margin = new Thickness(0, 0, 0, 14);
         _adresse.Margin = new Thickness(0, 0, 0, 14);
         var enregistrer = U.Bouton("Enregistrer", async (_, _) => await Enregistrer());
-        enregistrer.HorizontalOptions = LayoutOptions.End;
+        enregistrer.HorizontalOptions = Ecran.Selon(LayoutOptions.End, LayoutOptions.Fill);
         enregistrer.Margin = new Thickness(0, 16, 0, 0);
         var informations = new VerticalStackLayout
         {
@@ -152,13 +174,14 @@ public class EtablissementVue : ContentView
         };
 
         var titre = U.TitrePage("Établissement");
+        titre.IsVisible = !Ecran.Telephone; // déjà dans la barre du haut
         var sousTitre = U.SousTitrePage("Logo et coordonnées imprimés sur vos documents.");
         sousTitre.Margin = new Thickness(0, 4, 0, 6);
         Content = new ScrollView
         {
             Content = new VerticalStackLayout
             {
-                Padding = new Thickness(28, 24, 28, 28), Spacing = 14,
+                Padding = Marges, Spacing = Ecran.Selon(14, 8),
                 Children =
                 {
                     new VerticalStackLayout { Children = { titre, sousTitre } },

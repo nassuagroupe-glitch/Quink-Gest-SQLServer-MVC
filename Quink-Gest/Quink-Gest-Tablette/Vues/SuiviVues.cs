@@ -19,8 +19,8 @@ public class HistoriqueVentesVue : ContentView
         _grille = new Tableau(new[]
         {
             Colonne.De<Vente>("Numéro", new GridLength(160), v => v.Numero),
-            Colonne.De<Vente>("Client", GridLength.Star, v => v.ClientNom),
-            Colonne.De<Vente>("Montant", new GridLength(120), v => Format.Montant(v.MontantTotal)),
+            Colonne.De<Vente>("Client", GridLength.Star, v => v.ClientNom, mobile: Mobile.Titre),
+            Colonne.De<Vente>("Montant", new GridLength(120), v => Format.Montant(v.MontantTotal), mobile: Mobile.Valeur),
             Colonne.De<Vente>("Mode", new GridLength(130), v => v.ModePaiement),
             Colonne.De<Vente>("Heure", new GridLength(80), v => v.DateVente.ToString("HH:mm", Format.Fr))
         }, messageVide: "Aucune vente aujourd'hui");
@@ -56,12 +56,12 @@ public class RapportCaisseVue : ContentView
 
     public RapportCaisseVue()
     {
-        _date = new DatePicker { Date = DateTime.Today, Format = "dd/MM/yyyy", FontSize = 13, TextColor = Couleurs.Texte, VerticalOptions = LayoutOptions.Center };
+        _date = new DatePicker { Date = DateTime.Today, Format = "dd/MM/yyyy", FontSize = Ecran.Police(13), TextColor = Couleurs.Texte, VerticalOptions = LayoutOptions.Center };
         _date.DateSelected += async (_, _) => await Charger();
         var cadreDate = new Border
         {
             BackgroundColor = Couleurs.Surface, Stroke = Couleurs.BordureForte, StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 8 }, Padding = new Thickness(10, 0), HeightRequest = 42, WidthRequest = 160,
+            StrokeShape = new RoundRectangle { CornerRadius = 8 }, Padding = new Thickness(10, 0), HeightRequest = Ecran.Selon(42, 38), WidthRequest = Ecran.Selon(160, 130),
             Content = _date
         };
         var libelleDate = U.Libelle("Date");
@@ -74,13 +74,21 @@ public class RapportCaisseVue : ContentView
         };
 
         _soldeNet.TextColor = Colors.White;
-        var indicateurs = new Grid { ColumnSpacing = 14 };
-        for (var i = 0; i < 3; i++) indicateurs.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        var indicateurs = new Grid { ColumnSpacing = Ecran.Selon(14, 8), RowSpacing = 8 };
+        for (var i = 0; i < Ecran.Selon(3, 2); i++) indicateurs.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         indicateurs.Add(U.CarteKpi("Total des ventes", Couleurs.Succes, _totalVentes, _detailVentes), 0);
         indicateurs.Add(U.CarteKpi("Total des dépenses", Couleurs.Danger, _totalDepenses, _detailDepenses), 1);
         var detailSolde = U.KpiDetail("Ventes − dépenses");
         detailSolde.TextColor = Color.FromArgb("#64748B");
-        indicateurs.Add(U.CarteKpi("Solde net de caisse", Couleurs.Primaire, _soldeNet, detailSolde, Couleurs.Marine, Color.FromArgb("#94A3B8")), 2);
+        var carteSolde = U.CarteKpi("Solde net de caisse", Couleurs.Primaire, _soldeNet, detailSolde, Couleurs.Marine, Color.FromArgb("#94A3B8"));
+        if (Ecran.Telephone)
+        {
+            indicateurs.RowDefinitions = new RowDefinitionCollection { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) };
+            indicateurs.Add(carteSolde, 0, 1);
+            Grid.SetColumnSpan(carteSolde, 2);
+        }
+        else
+            indicateurs.Add(carteSolde, 2);
 
         var libelleMode = U.KpiLibelle("Par mode de paiement");
         libelleMode.VerticalOptions = LayoutOptions.Center;
@@ -92,33 +100,38 @@ public class RapportCaisseVue : ContentView
         _grilleVentes = new Tableau(new[]
         {
             Colonne.De<Vente>("Numéro", new GridLength(130), v => v.Numero),
-            Colonne.De<Vente>("Client", GridLength.Star, v => v.ClientNom),
-            Colonne.De<Vente>("Montant", new GridLength(100), v => Format.Montant(v.MontantTotal)),
+            Colonne.De<Vente>("Client", GridLength.Star, v => v.ClientNom, mobile: Mobile.Titre),
+            Colonne.De<Vente>("Montant", new GridLength(100), v => Format.Montant(v.MontantTotal), mobile: Mobile.Valeur),
             Colonne.De<Vente>("Mode", new GridLength(100), v => v.ModePaiement),
             Colonne.De<Vente>("Heure", new GridLength(70), v => v.DateVente.ToString("HH:mm", Format.Fr))
         }, messageVide: "Aucune vente");
         _grilleDepenses = new Tableau(new[]
         {
-            Colonne.De<Depense>("Description", GridLength.Star, d => d.Description),
+            Colonne.De<Depense>("Description", GridLength.Star, d => d.Description, mobile: Mobile.Titre),
             Colonne.De<Depense>("Catégorie", new GridLength(120), d => d.Categorie),
-            Colonne.De<Depense>("Montant", new GridLength(100), d => Format.Montant(d.Montant))
+            Colonne.De<Depense>("Montant", new GridLength(100), d => Format.Montant(d.Montant), mobile: Mobile.Valeur)
         }, messageVide: "Aucune dépense");
 
-        var details = new Grid { ColumnSpacing = 14, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
-        details.Add(Colonnes("Ventes", _grilleVentes), 0);
-        details.Add(Colonnes("Dépenses", _grilleDepenses), 1);
+        var details = new Grid { ColumnSpacing = 14, RowSpacing = 8 };
+        for (var i = 0; i < 2; i++)
+        {
+            if (Ecran.Telephone) details.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+            else details.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        }
+        details.Add(Colonnes("Ventes", _grilleVentes), 0, 0);
+        details.Add(Colonnes("Dépenses", _grilleDepenses), Ecran.Selon(1, 0), Ecran.Selon(0, 1));
 
         Content = Disposition(
             Fixe(Entete("Rapport de caisse", "Recettes, dépenses et solde net pour la journée sélectionnée.", selection)),
             Fixe(indicateurs),
-            Fixe(U.Carte(modes, new Thickness(20, 12))),
+            Fixe(U.Carte(modes, Ecran.Selon(new Thickness(20, 12), new Thickness(12, 8)))),
             Remplit(details));
         _ = Charger();
     }
 
     private static Grid Colonnes(string titre, View tableau)
     {
-        var g = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, RowSpacing = 10 };
+        var g = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, RowSpacing = Ecran.Selon(10, 5) };
         g.Add(U.TitreSection(titre), 0, 0);
         g.Add(tableau, 0, 1);
         return g;
@@ -165,11 +178,11 @@ public class CreditsVue : ContentView
         _grille = new Tableau(new[]
         {
             Colonne.De<Vente>("Numéro", new GridLength(140), v => v.Numero),
-            Colonne.De<Vente>("Client", GridLength.Star, v => v.ClientNom),
+            Colonne.De<Vente>("Client", GridLength.Star, v => v.ClientNom, mobile: Mobile.Titre),
             Colonne.De<Vente>("Date", new GridLength(110), v => v.DateVente.ToString("dd/MM/yyyy", Format.Fr)),
-            Colonne.De<Vente>("Total", new GridLength(110), v => Format.Montant(v.MontantTotal)),
-            Colonne.De<Vente>("Payé", new GridLength(110), v => Format.Montant(v.MontantPaye)),
-            Colonne.De<Vente>("Solde", new GridLength(110), v => Format.Montant(v.Solde), gras: true, couleur: Couleurs.Avertissement)
+            Colonne.De<Vente>("Total", new GridLength(110), v => Format.Montant(v.MontantTotal), mobile: Mobile.DetailTitre),
+            Colonne.De<Vente>("Payé", new GridLength(110), v => Format.Montant(v.MontantPaye), mobile: Mobile.DetailTitre),
+            Colonne.De<Vente>("Solde", new GridLength(110), v => Format.Montant(v.Solde), gras: true, couleur: Couleurs.Avertissement, mobile: Mobile.Valeur)
         }, selectionnable: true, messageVide: "Aucun crédit en cours");
         _grille.SelectionChangee += (_, o) =>
         {
@@ -231,16 +244,16 @@ public class RelancesVue : ContentView
     {
         _marquer = U.Bouton("Marquer comme relancé aujourd'hui", async (_, _) => await MarquerRelance());
         _marquer.IsEnabled = false;
-        _marquer.HorizontalOptions = LayoutOptions.End;
+        _marquer.HorizontalOptions = Ecran.Selon(LayoutOptions.End, LayoutOptions.Fill);
         _grille = new Tableau(new[]
         {
-            Colonne.De<LigneRelance>("Client", GridLength.Star, l => l.Vente.ClientNom),
+            Colonne.De<LigneRelance>("Client", GridLength.Star, l => l.Vente.ClientNom, mobile: Mobile.Titre),
             Colonne.De<LigneRelance>("Téléphone", new GridLength(120), l => l.Telephone),
             Colonne.De<LigneRelance>("Numéro", new GridLength(130), l => l.Vente.Numero),
             Colonne.De<LigneRelance>("Date vente", new GridLength(105), l => l.Vente.DateVente.ToString("dd/MM/yyyy", Format.Fr)),
-            Colonne.De<LigneRelance>("Jours", new GridLength(70), l => l.Vente.JoursDepuisVente.ToString()),
-            Colonne.De<LigneRelance>("Solde", new GridLength(110), l => Format.Montant(l.Vente.Solde), gras: true, couleur: Couleurs.Avertissement),
-            Colonne.De<LigneRelance>("Dernière relance", new GridLength(135), l => l.DerniereRelanceAffichee)
+            Colonne.De<LigneRelance>("Jours", new GridLength(70), l => l.Vente.JoursDepuisVente.ToString(), mobile: Mobile.DetailTitre),
+            Colonne.De<LigneRelance>("Solde", new GridLength(110), l => Format.Montant(l.Vente.Solde), gras: true, couleur: Couleurs.Avertissement, mobile: Mobile.Valeur),
+            Colonne.De<LigneRelance>("Dernière relance", new GridLength(135), l => l.DerniereRelanceAffichee, mobile: Mobile.DetailTitre)
         }, selectionnable: true, messageVide: "Aucun client à relancer");
         _grille.SelectionChangee += (_, o) =>
         {
@@ -298,25 +311,23 @@ public class AlertesStockVue : ContentView
 
     public AlertesStockVue()
     {
+        var texteBandeau = new Grid
+        {
+            ColumnSpacing = 10, ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }
+        };
+        texteBandeau.Add(U.Texte("▲", 14, Couleurs.Avertissement), 0);
+        texteBandeau.Add(U.Texte("Ces produits ont un stock égal ou inférieur à leur seuil d'alerte.", 13, Color.FromArgb("#92400E")), 1);
         var bandeau = new Border
         {
             BackgroundColor = Couleurs.AvertissementDoux, Stroke = Color.FromArgb("#FDE68A"), StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(14, 10),
-            Content = new HorizontalStackLayout
-            {
-                Spacing = 10,
-                Children =
-                {
-                    U.Texte("▲", 14, Couleurs.Avertissement),
-                    U.Texte("Ces produits ont un stock égal ou inférieur à leur seuil d'alerte.", 13, Color.FromArgb("#92400E"))
-                }
-            }
+            Content = texteBandeau
         };
         _grille = new Tableau(new[]
         {
-            Colonne.De<Produit>("Produit", GridLength.Star, p => p.Nom),
-            Colonne.De<Produit>("Stock actuel", new GridLength(120), p => Format.Nombre(p.QuantiteStock), gras: true, couleur: Couleurs.Danger),
-            Colonne.De<Produit>("Seuil", new GridLength(100), p => Format.Nombre(p.SeuilAlerte)),
+            Colonne.De<Produit>("Produit", GridLength.Star, p => p.Nom, mobile: Mobile.Titre),
+            Colonne.De<Produit>("Stock actuel", new GridLength(120), p => Format.Nombre(p.QuantiteStock), gras: true, couleur: Couleurs.Danger, mobile: Mobile.Valeur),
+            Colonne.De<Produit>("Seuil", new GridLength(100), p => Format.Nombre(p.SeuilAlerte), mobile: Mobile.DetailTitre),
             Colonne.De<Produit>("Unité", new GridLength(100), p => p.Unite)
         }, messageVide: "Aucun produit en alerte");
 

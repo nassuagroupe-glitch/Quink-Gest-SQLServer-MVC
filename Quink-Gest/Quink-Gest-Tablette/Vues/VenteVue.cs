@@ -40,21 +40,47 @@ public class VenteVue : ContentView
             ColumnSpacing = 8,
             ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(120), new ColumnDefinition(GridLength.Auto) }
         };
-        ajout.Add(_produit, 0);
-        ajout.Add(_quantite, 1);
-        ajout.Add(U.Bouton("Ajouter au panier", async (_, _) => await AjouterAuPanier()), 2);
+        var ajouter = U.Bouton("Ajouter au panier", async (_, _) => await AjouterAuPanier());
+        if (Ecran.Telephone)
+        {
+            // Produit sur toute la largeur, puis quantité et bouton.
+            ajout.RowSpacing = 8;
+            ajout.RowDefinitions = new RowDefinitionCollection { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) };
+            ajout.ColumnDefinitions = new ColumnDefinitionCollection { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) };
+            ajout.Add(_produit, 0, 0);
+            Grid.SetColumnSpan(_produit, 2);
+            ajout.Add(_quantite, 0, 1);
+            ajout.Add(ajouter, 1, 1);
+        }
+        else
+        {
+            ajout.Add(_produit, 0);
+            ajout.Add(_quantite, 1);
+            ajout.Add(ajouter, 2);
+        }
 
         _panier = new Tableau(new[]
         {
-            Colonne.De<LigneVente>("Produit", GridLength.Star, l => l.NomProduit),
+            Colonne.De<LigneVente>("Produit", GridLength.Star, l => l.NomProduit, mobile: Mobile.Titre),
             Colonne.De<LigneVente>("Unité", new GridLength(90), l => l.Unite),
-            Colonne.De<LigneVente>("Quantité", new GridLength(100), l => Format.Nombre(l.Quantite)),
-            Colonne.De<LigneVente>("Prix unitaire", new GridLength(130), l => Format.Montant(l.PrixUnitaire))
+            Colonne.De<LigneVente>("Quantité", new GridLength(100), l => Format.Nombre(l.Quantite), mobile: Mobile.DetailTitre),
+            Colonne.De<LigneVente>("Prix unitaire", new GridLength(130), l => Format.Montant(l.PrixUnitaire), mobile: Mobile.Valeur)
         }, messageVide: "Le panier est vide");
 
-        var gauche = new Grid { RowSpacing = 14, RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) } };
+        var gauche = new Grid { RowSpacing = Ecran.Selon(14, 8), RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) } };
         gauche.Add(U.Groupe("Ajouter un produit au panier", ajout), 0, 0);
         gauche.Add(_panier, 0, 1);
+
+        if (Ecran.Telephone)
+        {
+            _valider = U.Bouton("Valider la vente", async (_, _) => await Valider());
+            Content = Disposition(
+                Fixe(Entete("Nouvelle vente", "Ajoutez les articles puis validez l'encaissement.")),
+                Remplit(gauche),
+                Fixe(RecapitulatifCompact()));
+            _ = Charger();
+            return;
+        }
 
         // Récapitulatif
         var cadreTotal = new Border
@@ -103,11 +129,54 @@ public class VenteVue : ContentView
         _ = Charger();
     }
 
+    /// <summary>Téléphone : total, client et paiement sous le panier, avec des lignes resserrées.</summary>
+    private View RecapitulatifCompact()
+    {
+        var total = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) } };
+        var libelleTotal = U.Texte("TOTAL À PAYER", 12, Couleurs.Primaire, true);
+        libelleTotal.VerticalOptions = _total.VerticalOptions = LayoutOptions.Center;
+        _total.FontSize = 20;
+        total.Add(libelleTotal, 0);
+        total.Add(_total, 1);
+        var cadreTotal = new Border
+        {
+            BackgroundColor = Couleurs.PrimaireDoux, StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 8 },
+            Padding = new Thickness(12, 6), Content = total
+        };
+
+        var champs = new Grid
+        {
+            ColumnSpacing = 8, RowSpacing = 6,
+            ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) },
+            RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) }
+        };
+        Label Libelle(string t)
+        {
+            var l = U.Texte(t, 12, Couleurs.TexteSecondaire, true);
+            l.VerticalOptions = LayoutOptions.Center;
+            return l;
+        }
+        champs.Add(Libelle("Client"), 0, 0);
+        champs.Add(_client, 1, 0);
+        champs.Add(U.BoutonSecondaire("Choisir…", async (_, _) => await ChoisirClient()), 2, 0);
+        champs.Add(Libelle("Paiement"), 0, 1);
+        champs.Add(_mode, 1, 1);
+        Grid.SetColumnSpan(_mode, 2);
+
+        _valider.HeightRequest = 42;
+        return U.Carte(new VerticalStackLayout { Spacing = 8, Children = { cadreTotal, champs, _valider } }, new Thickness(10));
+    }
+
+    /// <summary>Recharge produits, stocks et clients (retour sur l'écran) ; le panier est conservé.</summary>
+    public Task Actualiser() => Charger();
+
     private async Task Charger()
     {
         var donnees = await Boites.Base(() => (_produitController.ChargerTousLesProduits(), _clientController.ChargerTousLesClients()));
         if (donnees.Item1 == null) return;
+        var choisi = (_produit.Selection as Produit)?.Id;
         _produit.Liste.ItemsSource = donnees.Item1;
+        _produit.Selection = donnees.Item1.FirstOrDefault(p => p.Id == choisi);
         _clients = donnees.Item2;
         RafraichirPanier();
     }

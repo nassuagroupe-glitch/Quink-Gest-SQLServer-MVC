@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<!--
-		QuinkGest pour tablette Android : même interface que l'application PC (menu latéral,
-		tableau de bord, modules) et même base SQL Server, partagée en Wi-Fi avec le PC.
+		QuinkGest pour tablette et téléphone Android (disposition adaptée, voir Ui/Ecran.cs) : même interface que l'application PC (menu latéral,
+		tableau de bord, modules). Données : base locale SQLite de l'appareil par défaut, ou base
+		SQL Server partagée en Wi-Fi avec le PC si un serveur est configuré (voir Donnees/).
 		Les modèles, repositories et contrôleurs sont ceux du projet PC (fichiers liés, non copiés).
 	-->
 	<PropertyGroup>
@@ -16,8 +17,8 @@
 
 		<ApplicationTitle>QuinkGest</ApplicationTitle>
 		<ApplicationId>com.quinkgest.tablette</ApplicationId>
-		<ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.4.0</ApplicationDisplayVersion>
+		<ApplicationVersion>3</ApplicationVersion>
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 
 		<!-- Élagage partiel : seules les bibliothèques marquées « trimmable » sont réduites ;
@@ -30,7 +31,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Compile Include="..\Quink-Gest\Models\**\*.cs" Exclude="..\Quink-Gest\Models\Database\CredentialStore.cs" LinkBase="Partage\Models" />
+		<Compile Include="..\Quink-Gest\Models\**\*.cs" Exclude="..\Quink-Gest\Models\Database\*.cs" LinkBase="Partage\Models" />
 		<Compile Include="..\Quink-Gest\Controllers\*.cs" LinkBase="Partage\Controllers" />
 	</ItemGroup>
 
@@ -44,6 +45,9 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.1" />
+		<!-- Base locale de l'appareil (utilisation sans serveur). -->
+		<PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.11" />
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.12" />
 	</ItemGroup>
 
 </Project>

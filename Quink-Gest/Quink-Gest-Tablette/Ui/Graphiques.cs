@@ -105,12 +105,14 @@ public class GraphiqueColonnes : GraphicsView, IDrawable
             }
 
             var estAujourdhui = i == _points.Count - 1;
-            if (creneau >= 40 || i % 2 == (_points.Count - 1) % 2)
+            // Colonnes serrées (téléphone) : une date sur deux ou trois, centrée sous sa colonne.
+            var etape = creneau >= 40 ? 1 : creneau >= 19 ? 2 : 3;
+            if ((_points.Count - 1 - i) % etape == 0)
             {
                 canvas.FontColor = estAujourdhui ? Charte.Encre : Charte.EncreSecondaire;
                 canvas.Font = estAujourdhui ? Microsoft.Maui.Graphics.Font.DefaultBold : Microsoft.Maui.Graphics.Font.Default;
                 canvas.DrawString(estAujourdhui ? "Auj." : p.Jour.ToString("dd/MM", Format.Fr),
-                    MargeGauche + i * creneau, MargeHaut + hauteurZone + 4, creneau, 18,
+                    MargeGauche + i * creneau - (etape - 1) * creneau / 2, MargeHaut + hauteurZone + 4, creneau * etape, 18,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
                 canvas.Font = Microsoft.Maui.Graphics.Font.Default;
             }

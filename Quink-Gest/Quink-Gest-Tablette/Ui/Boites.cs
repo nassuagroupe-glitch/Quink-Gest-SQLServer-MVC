@@ -1,3 +1,5 @@
+using QuinkGest.Models.Database;
+
 namespace QuinkGest.Tablette.Ui;
 
 /// <summary>Messages (MessageBox du PC) et exécution des accès base hors du fil d'interface.</summary>
@@ -47,8 +49,9 @@ public static class Boites
         }
     }
 
-    private static Task ServeurInjoignable(Exception ex) =>
-        Message("Serveur injoignable",
-            "Impossible de joindre la base de données du PC. Vérifiez que le PC est allumé et que la tablette " +
-            $"est connectée au même réseau Wi-Fi.\n\nDétail : {ex.GetBaseException().Message}");
+    private static Task ServeurInjoignable(Exception ex) => DatabaseHelper.EstLocale
+        ? Message("Erreur", $"Accès aux données impossible.\n\nDétail : {ex.GetBaseException().Message}")
+        : Message("Serveur injoignable",
+            "Impossible de joindre la base de données du PC. Vérifiez que le PC est allumé et que cet appareil " +
+            $"est connecté au même réseau Wi-Fi.\n\nDétail : {ex.GetBaseException().Message}");
 }

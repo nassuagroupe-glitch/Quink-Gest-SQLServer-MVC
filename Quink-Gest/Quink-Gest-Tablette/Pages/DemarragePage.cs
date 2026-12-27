@@ -1,8 +1,10 @@
+using QuinkGest.Controllers;
+using QuinkGest.Models.Database;
 using QuinkGest.Tablette.Ui;
 
 namespace QuinkGest.Tablette.Pages;
 
-/// <summary>Écran de lancement : ouvre la connexion si le serveur est configuré, sinon sa configuration.</summary>
+/// <summary>Écran de lancement : prépare la base (locale ou serveur du PC) puis ouvre la connexion.</summary>
 public class DemarragePage : ContentPage
 {
     private bool _lance;
@@ -21,6 +23,16 @@ public class DemarragePage : ContentPage
         base.OnAppearing();
         if (_lance) return;
         _lance = true;
-        App.Afficher(await ConfigurationServeur.Appliquer() ? new ConnexionPage() : new ConfigurationServeurPage());
+        try
+        {
+            await ConfigurationServeur.Demarrer();
+            // Base locale neuve : la première connexion crée le compte du gérant.
+            var premiere = DatabaseHelper.EstLocale && await Task.Run(() => new ParametreController().ChargerTousLesUtilisateurs().Count == 0);
+            App.Afficher(new ConnexionPage(premiere));
+        }
+        catch (Exception ex)
+        {
+            await Boites.Message("Erreur", $"Impossible d'ouvrir la base de données : {ex.GetBaseException().Message}");
+        }
     }
 }

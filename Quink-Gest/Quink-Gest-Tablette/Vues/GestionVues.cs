@@ -24,6 +24,7 @@ public class ProduitsVue : ContentView
     private readonly ChampTexte _stockInitial = new("Stock initial", 110, numerique: true);
     private readonly ChampTexte _seuil = new("Seuil d'alerte", 110, numerique: true);
     private readonly Button _ajouter, _modifier, _supprimer, _nouveau;
+    private readonly GroupeRepliable _formulaire;
 
     private readonly ChampListe _produitReappro = new("Produit reçu", 220);
     private readonly ChampListe _fournisseurReappro = new("Fournisseur", 200);
@@ -46,20 +47,21 @@ public class ProduitsVue : ContentView
 
         _grille = new Tableau(new[]
         {
-            Colonne.De<Produit>("Nom", new GridLength(2, GridUnitType.Star), p => p.Nom),
+            Colonne.De<Produit>("Nom", new GridLength(2, GridUnitType.Star), p => p.Nom, mobile: Mobile.Titre),
             Colonne.De<Produit>("Catégorie", GridLength.Star, p => p.Categorie),
             Colonne.De<Produit>("Unité", new GridLength(90), p => p.Unite),
-            Colonne.De<Produit>("Prix de vente", new GridLength(130), p => Format.Montant(p.PrixVente)),
-            Colonne.De<Produit>("Stock", new GridLength(100), p => Format.Nombre(p.QuantiteStock)),
-            Colonne.De<Produit>("Seuil", new GridLength(90), p => Format.Nombre(p.SeuilAlerte))
+            Colonne.De<Produit>("Prix de vente", new GridLength(130), p => Format.Montant(p.PrixVente), mobile: Mobile.Valeur),
+            Colonne.De<Produit>("Stock", new GridLength(100), p => Format.Nombre(p.QuantiteStock), mobile: Mobile.DetailTitre),
+            Colonne.De<Produit>("Seuil", new GridLength(90), p => Format.Nombre(p.SeuilAlerte), mobile: Mobile.DetailTitre)
         }, selectionnable: true, messageVide: "Aucun produit enregistré");
         _grille.SelectionChangee += (_, o) => Selectionner(o as Produit);
 
+        _formulaire = new GroupeRepliable(_titreFormulaire, U.Rangee(_nom, _reference, _categorie, _unite, _prixAchat, _prixVente,
+            _stockInitial, _seuil, _ajouter, _modifier, _supprimer, _nouveau));
         Content = Disposition(
             Fixe(Entete("Produits & stock", "Gérez le catalogue, les prix de vente et les niveaux de stock.")),
-            Fixe(U.Groupe(_titreFormulaire, U.Rangee(_nom, _reference, _categorie, _unite, _prixAchat, _prixVente,
-                _stockInitial, _seuil, _ajouter, _modifier, _supprimer, _nouveau))),
-            Fixe(U.Groupe("Réapprovisionner", U.Rangee(_produitReappro, _fournisseurReappro, _quantiteReappro,
+            Fixe(_formulaire),
+            Fixe(new GroupeRepliable("Réapprovisionner", U.Rangee(_produitReappro, _fournisseurReappro, _quantiteReappro,
                 U.Bouton("Réapprovisionner", async (_, _) => await Reapprovisionner())))),
             Remplit(_grille));
 
@@ -103,6 +105,7 @@ public class ProduitsVue : ContentView
     {
         _produitSelectionne = produit;
         if (produit == null) return;
+        _formulaire.Ouvrir();
         _titreFormulaire.Text = $"Modifier « {produit.Nom} »";
         _nom.Text = produit.Nom;
         _reference.Text = produit.Reference;
@@ -181,6 +184,7 @@ public class ClientsVue : ContentView
     private readonly ChampTexte _adresse = new("Adresse", 170);
     private readonly ChampTexte _email = new("Email", 180);
     private readonly Button _ajouter, _modifier, _supprimer, _nouveau;
+    private readonly GroupeRepliable _formulaire;
     private readonly Tableau _grille;
 
     public ClientsVue()
@@ -195,16 +199,17 @@ public class ClientsVue : ContentView
 
         _grille = new Tableau(new[]
         {
-            Colonne.De<Client>("Nom", GridLength.Star, c => c.Nom),
-            Colonne.De<Client>("Téléphone", new GridLength(140), c => c.Telephone),
+            Colonne.De<Client>("Nom", GridLength.Star, c => c.Nom, mobile: Mobile.Titre),
+            Colonne.De<Client>("Téléphone", new GridLength(140), c => c.Telephone, mobile: Mobile.Valeur),
             Colonne.De<Client>("Adresse", GridLength.Star, c => c.Adresse),
             Colonne.De<Client>("Email", GridLength.Star, c => c.Email)
         }, selectionnable: true, messageVide: "Aucun client enregistré");
         _grille.SelectionChangee += (_, o) => Selectionner(o as Client);
 
+        _formulaire = new GroupeRepliable(_titreFormulaire, U.Rangee(_nom, _telephone, _adresse, _email, _ajouter, _modifier, _supprimer, _nouveau));
         Content = Disposition(
             Fixe(Entete("Clients", "Fichier clients : coordonnées utilisées pour les ventes à crédit et les relances.")),
-            Fixe(U.Groupe(_titreFormulaire, U.Rangee(_nom, _telephone, _adresse, _email, _ajouter, _modifier, _supprimer, _nouveau))),
+            Fixe(_formulaire),
             Remplit(_grille));
         _ = Charger();
     }
@@ -234,6 +239,7 @@ public class ClientsVue : ContentView
     {
         _clientSelectionne = client;
         if (client == null) return;
+        _formulaire.Ouvrir();
         _titreFormulaire.Text = $"Modifier « {client.Nom} »";
         _nom.Text = client.Nom;
         _telephone.Text = client.Telephone;
@@ -292,15 +298,15 @@ public class FournisseursVue : ContentView
         _telephone.Entree.Keyboard = Keyboard.Telephone;
         _grille = new Tableau(new[]
         {
-            Colonne.De<Fournisseur>("Nom", GridLength.Star, f => f.Nom),
-            Colonne.De<Fournisseur>("Téléphone", new GridLength(140), f => f.Telephone),
+            Colonne.De<Fournisseur>("Nom", GridLength.Star, f => f.Nom, mobile: Mobile.Titre),
+            Colonne.De<Fournisseur>("Téléphone", new GridLength(140), f => f.Telephone, mobile: Mobile.Valeur),
             Colonne.De<Fournisseur>("Adresse", GridLength.Star, f => f.Adresse),
             Colonne.De<Fournisseur>("Contact", GridLength.Star, f => f.Contact)
         }, messageVide: "Aucun fournisseur enregistré");
 
         Content = Disposition(
             Fixe(Entete("Fournisseurs", "Vos partenaires d'approvisionnement et leurs contacts.")),
-            Fixe(U.Groupe("Nouveau fournisseur", U.Rangee(_nom, _telephone, _adresse, _contact,
+            Fixe(new GroupeRepliable("Nouveau fournisseur", U.Rangee(_nom, _telephone, _adresse, _contact,
                 U.Bouton("Ajouter", async (_, _) => await Ajouter())))),
             Remplit(_grille));
         _ = Charger();
@@ -342,21 +348,23 @@ public class DepensesVue : ContentView
         _grille = new Tableau(new[]
         {
             Colonne.De<Depense>("Date", new GridLength(110), d => d.DateDepense.ToString("dd/MM/yyyy", Format.Fr)),
-            Colonne.De<Depense>("Description", new GridLength(2, GridUnitType.Star), d => d.Description),
+            Colonne.De<Depense>("Description", new GridLength(2, GridUnitType.Star), d => d.Description, mobile: Mobile.Titre),
             Colonne.De<Depense>("Catégorie", GridLength.Star, d => d.Categorie),
-            Colonne.De<Depense>("Montant", new GridLength(130), d => Format.Montant(d.Montant))
+            Colonne.De<Depense>("Montant", new GridLength(130), d => Format.Montant(d.Montant), mobile: Mobile.Valeur)
         }, selectionnable: true, messageVide: "Aucune dépense enregistrée");
+        var formulaire = new GroupeRepliable("Nouvelle dépense", U.Rangee(_description, _categorie, _montant,
+            U.Bouton("Ajouter", async (_, _) => await Ajouter()), _supprimer));
         _grille.SelectionChangee += (_, o) =>
         {
             _depenseSelectionnee = o as Depense;
+            if (_depenseSelectionnee != null) formulaire.Ouvrir();
             _supprimer.IsEnabled = _depenseSelectionnee != null;
         };
 
         Content = Disposition(
             Fixe(Entete("Dépenses", "Enregistrez les charges et frais courants du commerce.",
                 U.CarteKpi("Total du mois en cours", Couleurs.Danger, _totalMois))),
-            Fixe(U.Groupe("Nouvelle dépense", U.Rangee(_description, _categorie, _montant,
-                U.Bouton("Ajouter", async (_, _) => await Ajouter()), _supprimer))),
+            Fixe(formulaire),
             Remplit(_grille));
         _ = Charger();
     }

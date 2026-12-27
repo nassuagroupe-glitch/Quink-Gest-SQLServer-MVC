@@ -25,7 +25,7 @@ public class ConfigurationServeurPage : ContentPage
         _champPort.Text = ConfigurationServeur.Port;
         _champCompte.Text = ConfigurationServeur.Compte;
         _boutonTester = U.Bouton("Tester et enregistrer", async (_, _) => await TesterEtEnregistrer());
-        _boutonTester.HeightRequest = 46;
+        _boutonTester.HeightRequest = Ecran.Selon(46, 42);
 
         _zoneMessage = new Border
         {
@@ -35,9 +35,9 @@ public class ConfigurationServeurPage : ContentPage
         };
 
         var titre = U.TitrePage("Serveur de données");
-        titre.FontSize = 26;
-        var sousTitre = U.SousTitrePage("La tablette utilise la même base que le PC. Indiquez l'adresse du PC sur le réseau Wi-Fi.");
-        sousTitre.Margin = new Thickness(0, 6, 0, 26);
+        titre.FontSize = Ecran.Police(26);
+        var sousTitre = U.SousTitrePage("L'application utilise la même base que le PC. Indiquez l'adresse du PC sur le réseau Wi-Fi.");
+        sousTitre.Margin = new Thickness(0, 6, 0, Ecran.Selon(26, 16));
 
         var adressePort = new Grid
         {
@@ -55,27 +55,29 @@ public class ConfigurationServeurPage : ContentPage
         _champCompte.Margin = new Thickness(0, 0, 0, 16);
         _champMotDePasse.Margin = new Thickness(0, 0, 0, 24);
 
+        // Relance le démarrage normal : serveur déjà enregistré, sinon base locale.
+        var annuler = U.BoutonLien("Annuler", (_, _) => App.Afficher(new DemarragePage()));
+        annuler.HorizontalOptions = LayoutOptions.Center;
+        annuler.Margin = new Thickness(0, 10, 0, 0);
+
         var formulaire = new VerticalStackLayout
         {
-            WidthRequest = 380, VerticalOptions = LayoutOptions.Center,
             Children =
             {
                 titre, sousTitre, adressePort,
-                U.Libelle("Compte SQL de la tablette"), _champCompte,
+                U.Libelle("Compte SQL"), _champCompte,
                 U.Libelle("Mot de passe"), _champMotDePasse,
-                _boutonTester, _zoneMessage
+                _boutonTester, _zoneMessage, annuler
             }
         };
 
-        var grille = new Grid { ColumnDefinitions = { new ColumnDefinition(420), new ColumnDefinition(GridLength.Star) } };
-        grille.Add(ConnexionPage.PanneauMarque(), 0);
-        grille.Add(new ScrollView { Content = formulaire, VerticalOptions = LayoutOptions.Center }, 1);
-        Content = grille;
+        Content = ConnexionPage.Cadre(formulaire, 380);
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        Ecran.BarreEtat(fondSombre: false);
         if (string.IsNullOrEmpty(_champMotDePasse.Text))
             _champMotDePasse.Text = await ConfigurationServeur.MotDePasse() ?? "";
     }

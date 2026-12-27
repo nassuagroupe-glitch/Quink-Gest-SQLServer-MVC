@@ -55,7 +55,7 @@ public static class U
     public static Label Texte(string texte, double taille = 13, Color? couleur = null, bool gras = false) => new()
     {
         Text = texte,
-        FontSize = taille,
+        FontSize = Ecran.Police(taille),
         TextColor = couleur ?? Couleurs.Texte,
         FontFamily = gras ? PoliceGrasse : null
     };
@@ -101,7 +101,7 @@ public static class U
         Stroke = Couleurs.Bordure,
         StrokeThickness = 1,
         StrokeShape = new RoundRectangle { CornerRadius = 12 },
-        Padding = padding ?? new Thickness(20, 16),
+        Padding = padding ?? Ecran.Selon(new Thickness(20, 16), new Thickness(12, 10)),
         Content = contenu
     };
 
@@ -131,11 +131,11 @@ public static class U
         var b = new Button
         {
             Text = texte,
-            FontSize = 13,
+            FontSize = Ecran.Police(13),
             FontFamily = PoliceGrasse,
             CornerRadius = 8,
-            Padding = new Thickness(16, 8),
-            MinimumHeightRequest = 40,
+            Padding = Ecran.Selon(new Thickness(16, 8), new Thickness(8, 4)),
+            MinimumHeightRequest = Ecran.Selon(40, 38),
             BorderWidth = 1
         };
         if (clic != null) b.Clicked += clic;
@@ -192,7 +192,7 @@ public static class U
         b.BackgroundColor = Colors.Transparent;
         b.BorderWidth = 0;
         b.TextColor = Couleurs.Primaire;
-        b.FontSize = 12;
+        b.FontSize = Ecran.Police(12);
         b.Padding = new Thickness(8, 4);
         b.MinimumHeightRequest = 30;
         b.VerticalOptions = LayoutOptions.Start;
@@ -200,8 +200,9 @@ public static class U
     }
 
     /// <summary>Rangée qui passe à la ligne (équivalent du WrapPanel WPF).</summary>
-    public static FlexLayout Rangee(params View[] elements)
+    public static Layout Rangee(params View[] elements)
     {
+        if (Ecran.Telephone) return RangeeCompacte(elements);
         var f = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center };
         foreach (var e in elements)
         {
@@ -211,11 +212,55 @@ public static class U
         return f;
     }
 
+    /// <summary>Téléphone : champs sur deux colonnes, puis les boutons sur une même ligne.</summary>
+    private static Grid RangeeCompacte(View[] elements)
+    {
+        const int demi = 6; // 12 colonnes : 2 champs, ou 1 à 4 boutons par ligne
+        var g = new Grid { ColumnSpacing = 0, RowSpacing = 0 };
+        for (var i = 0; i < 2 * demi; i++) g.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+
+        // Petit libellé au-dessus du champ : l'indicatif disparaît dès que le champ est rempli.
+        static View AvecLibelle(View champ)
+        {
+            var titre = champ switch { ChampTexte t => t.Entree.Placeholder, ChampListe l => l.Liste.Title, _ => null };
+            if (titre == null) return champ;
+            champ.WidthRequest = -1;
+            var libelle = U.Texte(titre, 11, Couleurs.TexteSecondaire);
+            libelle.Margin = new Thickness(2, 0, 0, 2);
+            return new VerticalStackLayout { Children = { libelle, champ } };
+        }
+
+        void Placer(View v, int ligne, int colonne, int largeur)
+        {
+            while (g.RowDefinitions.Count <= ligne) g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            v.WidthRequest = -1;
+            v.Margin = new Thickness(3);
+            g.Add(v, colonne, ligne);
+            Grid.SetColumnSpan(v, largeur);
+        }
+
+        var champs = elements.Where(e => e is not Button).ToList();
+        var boutons = elements.OfType<Button>().ToList();
+        for (var i = 0; i < champs.Count; i++)
+        {
+            var seul = i == champs.Count - 1 && i % 2 == 0;
+            Placer(AvecLibelle(champs[i]), i / 2, i % 2 * demi, seul ? 2 * demi : demi);
+        }
+        var ligneBoutons = (champs.Count + 1) / 2;
+        for (var i = 0; i < boutons.Count; i++)
+        {
+            var largeur = 2 * demi / boutons.Count;
+            if (boutons.Count > 2) boutons[i].Padding = new Thickness(2, 4);
+            Placer(boutons[i], ligneBoutons, i * largeur, largeur);
+        }
+        return g;
+    }
+
     /// <summary>Carte titrée (équivalent du GroupBox WPF).</summary>
     public static Border Groupe(Label titre, View contenu)
     {
         titre.Margin = new Thickness(4, 0, 0, 8);
-        return Carte(new VerticalStackLayout { Children = { titre, contenu } }, new Thickness(16, 14, 16, 12));
+        return Carte(new VerticalStackLayout { Children = { titre, contenu } }, Ecran.Selon(new Thickness(16, 14, 16, 12), new Thickness(10, 10)));
     }
 
     public static Border Groupe(string titre, View contenu) => Groupe(TitreSection(titre), contenu);
@@ -233,7 +278,7 @@ public class ChampTexte : Border
             Placeholder = indicatif,
             PlaceholderColor = Couleurs.TexteDiscret,
             TextColor = Couleurs.Texte,
-            FontSize = 13,
+            FontSize = Ecran.Police(13),
             IsPassword = motDePasse,
             Keyboard = numerique ? Keyboard.Numeric : Keyboard.Text,
             BackgroundColor = Colors.Transparent,
@@ -244,7 +289,7 @@ public class ChampTexte : Border
         StrokeThickness = 1;
         StrokeShape = new RoundRectangle { CornerRadius = 8 };
         Padding = new Thickness(8, 0);
-        HeightRequest = 42;
+        HeightRequest = Ecran.Selon(42, 38);
         if (largeur > 0) WidthRequest = largeur;
         Content = Entree;
         Entree.Focused += (_, _) => Stroke = Couleurs.Primaire;
@@ -262,7 +307,12 @@ public class ChampTexte : Border
     public string Text
     {
         get => Entree.Text ?? "";
-        set => Entree.Text = value;
+        set
+        {
+            Entree.Text = value;
+            // Champ étroit : montrer le début du texte plutôt que la fin.
+            if (Ecran.Telephone && !Entree.IsFocused) Entree.CursorPosition = 0;
+        }
     }
 
     public void Clear() => Entree.Text = "";
@@ -280,7 +330,7 @@ public class ChampListe : Border
             Title = titre,
             TitleColor = Couleurs.TexteDiscret,
             TextColor = Couleurs.Texte,
-            FontSize = 13,
+            FontSize = Ecran.Police(13),
             BackgroundColor = Colors.Transparent,
             VerticalOptions = LayoutOptions.Center
         };
@@ -297,7 +347,7 @@ public class ChampListe : Border
         StrokeThickness = 1;
         StrokeShape = new RoundRectangle { CornerRadius = 8 };
         Padding = new Thickness(8, 0, 4, 0);
-        HeightRequest = 42;
+        HeightRequest = Ecran.Selon(42, 38);
         if (largeur > 0) WidthRequest = largeur;
         Content = grille;
         var toucher = new TapGestureRecognizer();

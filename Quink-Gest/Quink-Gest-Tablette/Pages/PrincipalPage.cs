@@ -16,6 +16,13 @@ public class PrincipalPage : ContentPage
     private readonly ContentView _zoneContenu = new() { BackgroundColor = Couleurs.Fond };
     private readonly Dictionary<string, ElementMenu> _elements = new();
     private readonly Dictionary<string, Func<View>> _vues;
+    // Téléphone : menu coulissant, ouvert par le bouton ☰ de la barre du haut.
+    private const double LargeurMenu = 264;
+    private Grid? _tiroir;
+    private View? _menu;
+    private Label? _titreBarre;
+    private Button? _vendre;
+    private string _cleActive = "";
     private VenteVue? _vueVente; // conservée pour ne pas perdre le panier en changeant de module
 
     public PrincipalPage(Utilisateur utilisateur)
@@ -26,7 +33,7 @@ public class PrincipalPage : ContentPage
         _vues = new Dictionary<string, Func<View>>
         {
             ["TableauDeBord"] = CreerTableauDeBord,
-            ["Vente"] = () => _vueVente ??= new VenteVue(_utilisateur),
+            ["Vente"] = OuvrirVente,
             ["Produits"] = () => new ProduitsVue(),
             ["Clients"] = () => new ClientsVue(),
             ["Fournisseurs"] = () => new FournisseursVue(),
@@ -40,12 +47,102 @@ public class PrincipalPage : ContentPage
             ["Etablissement"] = () => new EtablissementVue()
         };
 
+        if (Ecran.Telephone)
+        {
+            Content = DispositionTelephone();
+            Naviguer("TableauDeBord");
+            return;
+        }
+
         var grille = new Grid { ColumnDefinitions = { new ColumnDefinition(248), new ColumnDefinition(GridLength.Star) } };
         grille.Add(CreerMenu(), 0);
         grille.Add(_zoneContenu, 1);
         Content = grille;
 
         Naviguer("TableauDeBord");
+    }
+
+    /// <summary>Téléphone : barre du haut (☰, module affiché, vente rapide), contenu, et menu coulissant par-dessus.</summary>
+    private View DispositionTelephone()
+    {
+        var ouvrir = U.BoutonBarre("☰", (_, _) => OuvrirMenu());
+        ouvrir.FontSize = 18;
+        ouvrir.BorderWidth = 0;
+        ouvrir.Padding = 0;
+        ouvrir.WidthRequest = 44;
+        SemanticProperties.SetDescription(ouvrir, "Ouvrir le menu");
+        _titreBarre = U.Texte("QuinkGest", 16, Colors.White, true);
+        _titreBarre.FontSize = 15;
+        _titreBarre.VerticalOptions = LayoutOptions.Center;
+        _titreBarre.LineBreakMode = LineBreakMode.TailTruncation;
+        var vendre = U.Bouton("+  Vente", (_, _) => Naviguer("Vente"));
+        vendre.MinimumHeightRequest = 34;
+        vendre.HeightRequest = 34;
+        vendre.Padding = new Thickness(12, 0);
+        vendre.VerticalOptions = LayoutOptions.Center;
+
+        var barre = new Grid
+        {
+            HeightRequest = 48, Padding = new Thickness(4, 0, 10, 0), ColumnSpacing = 4, BackgroundColor = Couleurs.Marine,
+            ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
+        };
+        barre.Add(ouvrir, 0);
+        barre.Add(_titreBarre, 1);
+        barre.Add(vendre, 2);
+        _vendre = vendre;
+
+        var voile = new BoxView { Color = Color.FromArgb("#990F172A") };
+        var toucherVoile = new TapGestureRecognizer();
+        toucherVoile.Tapped += async (_, _) => await FermerMenu();
+        voile.GestureRecognizers.Add(toucherVoile);
+        _menu = CreerMenu();
+        _menu.WidthRequest = LargeurMenu;
+        _menu.HorizontalOptions = LayoutOptions.Start;
+        _tiroir = new Grid { IsVisible = false, Children = { voile, _menu } };
+
+        var page = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) } };
+        page.Add(barre, 0, 0);
+        page.Add(_zoneContenu, 0, 1);
+        page.Add(_tiroir, 0, 0);
+        Grid.SetRowSpan(_tiroir, 2);
+        return page;
+    }
+
+    private void OuvrirMenu()
+    {
+        if (_tiroir == null || _menu == null) return;
+        _menu.TranslationX = -LargeurMenu;
+        _tiroir.IsVisible = true;
+        _ = _menu.TranslateToAsync(0, 0, 180, Easing.CubicOut);
+    }
+
+    private async Task FermerMenu()
+    {
+        if (_tiroir is not { IsVisible: true } || _menu == null) return;
+        await _menu.TranslateToAsync(-LargeurMenu, 0, 140, Easing.CubicIn);
+        _tiroir.IsVisible = false;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        Ecran.BarreEtat(fondSombre: true);
+    }
+
+    /// <summary>Téléphone : le bouton Retour ferme le menu, puis revient au tableau de bord, puis quitte.</summary>
+    protected override bool OnBackButtonPressed()
+    {
+        if (_tiroir is { IsVisible: true })
+        {
+            _ = FermerMenu();
+            return true;
+        }
+        if (Ecran.Telephone && _cleActive != "TableauDeBord")
+        {
+            Naviguer("TableauDeBord");
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     private View CreerMenu()
@@ -157,6 +254,10 @@ public class PrincipalPage : ContentPage
     {
         if (!_vues.TryGetValue(cle, out var fabrique)) return;
         foreach (var (k, e) in _elements) e.Actif = k == cle;
+        _cleActive = cle;
+        if (_titreBarre != null) _titreBarre.Text = _elements[cle].Libelle;
+        if (_vendre != null) _vendre.IsVisible = cle != "Vente";
+        _ = FermerMenu();
         try
         {
             _zoneContenu.Content = fabrique();
@@ -165,6 +266,13 @@ public class PrincipalPage : ContentPage
         {
             _ = Boites.Message("Erreur", $"Impossible d'ouvrir ce module : {ex.Message}");
         }
+    }
+
+    private View OuvrirVente()
+    {
+        if (_vueVente == null) _vueVente = new VenteVue(_utilisateur);
+        else _ = _vueVente.Actualiser();
+        return _vueVente;
     }
 
     private View CreerTableauDeBord()
@@ -187,8 +295,11 @@ public class PrincipalPage : ContentPage
         private readonly Label _textePastille;
         private readonly BoxView _marque;
 
+        public string Libelle { get; }
+
         public ElementMenu(string libelle, string icone)
         {
+            Libelle = libelle;
             Margin = new Thickness(12, 1);
             _texte = U.Texte(libelle, 13.5, Color.FromArgb("#CBD5E1"));
             _texte.VerticalOptions = LayoutOptions.Center;
@@ -215,7 +326,7 @@ public class PrincipalPage : ContentPage
             _fond = new Border
             {
                 BackgroundColor = Colors.Transparent, StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 8 },
-                Padding = new Thickness(12, 7), Content = ligne
+                Padding = Ecran.Selon(new Thickness(12, 7), new Thickness(12, 9)), Content = ligne
             };
             _marque = new BoxView
             {

@@ -34,6 +34,15 @@ public static class ConfigurationServeur
 
     public static Task EnregistrerMotDePasse(string motDePasse) => SecureStorage.Default.SetAsync(CleMotDePasse, motDePasse);
 
+    /// <summary>
+    /// Au lancement : utilise le serveur du PC s'il est configuré, sinon la base locale de l'appareil.
+    /// </summary>
+    public static async Task Demarrer()
+    {
+        if (!await Appliquer())
+            await Task.Run(() => DatabaseHelper.ConfigurerBaseLocale(Path.Combine(FileSystem.AppDataDirectory, "quinkgest.db")));
+    }
+
     /// <summary>Configure DatabaseHelper avec les paramètres enregistrés ; false s'ils sont incomplets.</summary>
     public static async Task<bool> Appliquer()
     {
