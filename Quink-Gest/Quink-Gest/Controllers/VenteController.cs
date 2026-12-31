@@ -13,8 +13,6 @@ namespace QuinkGest.Controllers
     public class VenteController
     {
         private readonly VenteRepository _venteRepository = new VenteRepository();
-        private readonly ProduitRepository _produitRepository = new ProduitRepository();
-        private readonly MouvementStockRepository _mouvementRepository = new MouvementStockRepository();
 
         private readonly List<LigneVente> _panier = new();
 
@@ -27,8 +25,11 @@ namespace QuinkGest.Controllers
             if (quantite <= 0)
                 return (false, "La quantité doit être supérieure à zéro");
 
-            if (quantite > produit.QuantiteStock)
-                return (false, $"Stock insuffisant pour {produit.Nom} (disponible : {produit.QuantiteStock} {produit.Unite})");
+            // Les quantités déjà au panier comptent : le même produit peut être ajouté en plusieurs fois.
+            var dejaAuPanier = Math.Round(_panier.Where(l => l.ProduitId == produit.Id).Sum(l => l.Quantite), 6);
+            if (dejaAuPanier + quantite > produit.QuantiteStock + VenteRepository.ToleranceStock)
+                return (false, $"Stock insuffisant pour {produit.Nom} (disponible : {produit.QuantiteStock} {produit.Unite}" +
+                               (dejaAuPanier > 0 ? $", déjà {dejaAuPanier} dans le panier)" : ")"));
 
             _panier.Add(new LigneVente
             {
@@ -57,7 +58,6 @@ namespace QuinkGest.Controllers
 
             var vente = new Vente
             {
-                Numero = "QG-" + DateTime.Now.ToString("yyyyMMddHHmmss"),
                 ClientId = clientId,
                 ClientNom = string.IsNullOrWhiteSpace(clientNom) ? "Client comptoir" : clientNom,
                 ModePaiement = modePaiement,
@@ -69,10 +69,13 @@ namespace QuinkGest.Controllers
 
             try
             {
-                var venteId = _venteRepository.Enregistrer(vente);
-                DecrementerStockApresVente(vente);
+                var venteId = EnregistrerAvecNumeroLibre(vente);
                 _panier.Clear();
                 return (true, $"Vente {vente.Numero} enregistrée avec succès", venteId);
+            }
+            catch (StockInsuffisantException ex)
+            {
+                return (false, ex.Message, null);
             }
             catch (Exception ex)
             {
@@ -80,22 +83,22 @@ namespace QuinkGest.Controllers
             }
         }
 
-        /// <summary>Met à jour le stock de chaque produit vendu et journalise le mouvement.</summary>
-        private void DecrementerStockApresVente(Vente vente)
+        /// <summary>
+        /// Numéro à la seconde ; si une autre vente l'a déjà pris (deux appareils), on ajoute -2, -3…
+        /// </summary>
+        private int EnregistrerAvecNumeroLibre(Vente vente)
         {
-            foreach (var ligne in vente.Lignes)
+            var numero = "QG-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            for (var essai = 1; ; essai++)
             {
-                var produit = _produitRepository.ParId(ligne.ProduitId);
-                if (produit == null) continue;
-
-                _produitRepository.AjusterStock(produit.Id, produit.QuantiteStock - ligne.Quantite);
-                _mouvementRepository.Enregistrer(new MouvementStock
+                vente.Numero = essai == 1 ? numero : $"{numero}-{essai}";
+                try
                 {
-                    ProduitId = produit.Id,
-                    Type = MouvementStock.TYPE_SORTIE,
-                    Quantite = ligne.Quantite,
-                    Motif = $"Vente {vente.Numero}"
-                });
+                    return _venteRepository.Enregistrer(vente);
+                }
+                catch (NumeroDejaPrisException) when (essai < 100)
+                {
+                }
             }
         }
 

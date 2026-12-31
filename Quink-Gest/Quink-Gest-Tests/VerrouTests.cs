@@ -8,6 +8,7 @@ using Xunit;
 
 namespace QuinkGest.Tests;
 
+[Collection("Base")]
 public class VerrouTests
 {
     [Fact]

@@ -69,6 +69,15 @@ namespace QuinkGest.Views
             ChampQuantite.Clear();
         }
 
+        private void BoutonViderPanier_Click(object sender, RoutedEventArgs e)
+        {
+            if (_controller.Panier.Count == 0) return;
+            if (MessageBox.Show("Retirer tous les articles du panier ?", "Confirmation",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _controller.ViderPanier();
+            RafraichirTotal();
+        }
+
         private void BoutonValider_Click(object sender, RoutedEventArgs e)
         {
             var modePaiement = (ChampModePaiement.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Espèces";
@@ -94,6 +103,11 @@ namespace QuinkGest.Views
                 ChampModePaiement.SelectedIndex = 0;
                 ChampQuantite.Clear();
                 RafraichirTotal();
+            }
+            else
+            {
+                // Le stock a pu changer sur un autre poste : les quantités disponibles sont relues.
+                Actualiser();
             }
         }
     }

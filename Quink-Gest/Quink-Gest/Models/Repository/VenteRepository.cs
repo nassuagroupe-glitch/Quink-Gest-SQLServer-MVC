@@ -1,19 +1,67 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Data.SqlClient;
 using QuinkGest.Models.Database;
 
 namespace QuinkGest.Models.Repository
 {
+    /// <summary>Le stock ne suffit plus au moment de valider : rien n'a été enregistré.</summary>
+    public class StockInsuffisantException : Exception
+    {
+        public StockInsuffisantException(string message) : base(message) { }
+    }
+
+    /// <summary>Une autre vente porte déjà ce numéro : rien n'a été enregistré.</summary>
+    public class NumeroDejaPrisException : Exception
+    {
+        public NumeroDejaPrisException(string numero, Exception cause)
+            : base($"Le numéro de vente {numero} est déjà utilisé. Validez de nouveau : le panier est conservé.", cause) { }
+    }
+
     public class VenteRepository
     {
-        /// <summary>Enregistre la vente ET ses lignes dans une transaction SQL Server unique.</summary>
+        /// <summary>Écart d'arrondi admis sur les quantités décimales (0,1 + 0,2…).</summary>
+        public const double ToleranceStock = 0.000001;
+
+        /// <summary>
+        /// Enregistre la vente, ses lignes, la baisse du stock et les mouvements dans une transaction unique :
+        /// tout est enregistré, ou rien.
+        /// </summary>
         public int Enregistrer(Vente vente)
         {
             using var connexion = DatabaseHelper.ObtenirConnexion();
             using var transaction = connexion.BeginTransaction();
+            var enteteEnregistre = false;
             try
             {
+                // Le stock d'abord, toujours dans l'ordre des produits : deux postes qui vendent
+                // en même temps s'attendent au lieu de se bloquer mutuellement.
+                foreach (var groupe in vente.Lignes.GroupBy(l => l.ProduitId).OrderBy(g => g.Key))
+                {
+                    using var commandeStock = connexion.CreateCommand();
+                    commandeStock.Transaction = transaction;
+                    commandeStock.CommandText = @"
+                        UPDATE Produits SET QuantiteStock = ROUND(QuantiteStock - @quantite, 6), DateModification = @date
+                        WHERE Id = @id AND QuantiteStock + @tolerance >= @quantite";
+                    commandeStock.Parameters.AddWithValue("@quantite", groupe.Sum(l => l.Quantite));
+                    commandeStock.Parameters.AddWithValue("@date", DateTime.Now);
+                    commandeStock.Parameters.AddWithValue("@id", groupe.Key);
+                    commandeStock.Parameters.AddWithValue("@tolerance", ToleranceStock);
+                    if (commandeStock.ExecuteNonQuery() > 0) continue;
+
+                    using var commandeReste = connexion.CreateCommand();
+                    commandeReste.Transaction = transaction;
+                    commandeReste.CommandText = "SELECT QuantiteStock FROM Produits WHERE Id = @id";
+                    commandeReste.Parameters.AddWithValue("@id", groupe.Key);
+                    var reste = commandeReste.ExecuteScalar();
+                    var ligne = groupe.First();
+                    throw new StockInsuffisantException(reste is null or DBNull
+                        ? $"{ligne.NomProduit} n'existe plus. Videz le panier et recommencez sans ce produit."
+                        : $"Stock insuffisant pour {ligne.NomProduit} (disponible : {Convert.ToDouble(reste)} {ligne.Unite}). " +
+                          "La vente n'est pas enregistrée : videz le panier et corrigez la quantité.");
+                }
+
                 using var commandeVente = connexion.CreateCommand();
                 commandeVente.Transaction = transaction;
                 commandeVente.CommandText = @"
@@ -29,6 +77,7 @@ namespace QuinkGest.Models.Repository
                 commandeVente.Parameters.AddWithValue("@vendeurNom", vente.VendeurNom);
                 commandeVente.Parameters.AddWithValue("@dateVente", vente.DateVente);
                 var venteId = (int)commandeVente.ExecuteScalar();
+                enteteEnregistre = true;
 
                 foreach (var ligne in vente.Lignes)
                 {
@@ -44,16 +93,41 @@ namespace QuinkGest.Models.Repository
                     commandeLigne.Parameters.AddWithValue("@quantite", ligne.Quantite);
                     commandeLigne.Parameters.AddWithValue("@prixUnitaire", ligne.PrixUnitaire);
                     commandeLigne.ExecuteNonQuery();
+
+                    using var commandeMouvement = connexion.CreateCommand();
+                    commandeMouvement.Transaction = transaction;
+                    commandeMouvement.CommandText = @"
+                        INSERT INTO MouvementsStock (ProduitId, Type, Quantite, Motif, FournisseurId, Date)
+                        VALUES (@produitId, @type, @quantite, @motif, NULL, @date)";
+                    commandeMouvement.Parameters.AddWithValue("@produitId", ligne.ProduitId);
+                    commandeMouvement.Parameters.AddWithValue("@type", MouvementStock.TYPE_SORTIE);
+                    commandeMouvement.Parameters.AddWithValue("@quantite", ligne.Quantite);
+                    commandeMouvement.Parameters.AddWithValue("@motif", $"Vente {vente.Numero}");
+                    commandeMouvement.Parameters.AddWithValue("@date", DateTime.Now);
+                    commandeMouvement.ExecuteNonQuery();
                 }
 
                 transaction.Commit();
                 return venteId;
             }
-            catch
+            catch (Exception ex)
             {
                 transaction.Rollback();
+                // Seulement si l'en-tête a été refusé : après une panne plus tardive, recommencer
+                // sous un autre numéro pourrait enregistrer la vente deux fois.
+                if (!enteteEnregistre && ex is not StockInsuffisantException && NumeroExiste(vente.Numero))
+                    throw new NumeroDejaPrisException(vente.Numero, ex);
                 throw;
             }
+        }
+
+        private static bool NumeroExiste(string numero)
+        {
+            using var connexion = DatabaseHelper.ObtenirConnexion();
+            using var commande = connexion.CreateCommand();
+            commande.CommandText = "SELECT COUNT(*) FROM Ventes WHERE Numero = @numero";
+            commande.Parameters.AddWithValue("@numero", numero);
+            return Convert.ToInt32(commande.ExecuteScalar()) > 0;
         }
 
         public List<Vente> ListerParPeriode(DateTime debut, DateTime fin)

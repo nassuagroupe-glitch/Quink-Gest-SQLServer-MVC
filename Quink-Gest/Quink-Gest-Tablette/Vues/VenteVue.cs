@@ -117,7 +117,7 @@ public class VenteVue : ContentView
                 }
             }
         }, 0, 0);
-        recap.Add(_valider, 0, 1);
+        recap.Add(new VerticalStackLayout { Spacing = 8, Children = { BoutonVider(), _valider } }, 0, 1);
 
         var corps = new Grid { ColumnSpacing = 20, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(320) } };
         corps.Add(gauche, 0);
@@ -164,7 +164,21 @@ public class VenteVue : ContentView
         Grid.SetColumnSpan(_mode, 2);
 
         _valider.HeightRequest = 42;
-        return U.Carte(new VerticalStackLayout { Spacing = 8, Children = { cadreTotal, champs, _valider } }, new Thickness(10));
+        var vider = BoutonVider();
+        vider.HeightRequest = 42;
+        var actions = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) } };
+        actions.Add(vider, 0);
+        actions.Add(_valider, 1);
+        return U.Carte(new VerticalStackLayout { Spacing = 8, Children = { cadreTotal, champs, actions } }, new Thickness(10));
+    }
+
+    private Button BoutonVider() => U.BoutonSecondaire(Ecran.Selon("Vider le panier", "Vider"), async (_, _) => await ViderPanier());
+
+    private async Task ViderPanier()
+    {
+        if (_controller.Panier.Count == 0 || !await Boites.Confirmer("Retirer tous les articles du panier ?")) return;
+        _controller.ViderPanier();
+        RafraichirPanier();
     }
 
     /// <summary>Recharge produits, stocks et clients (retour sur l'écran) ; le panier est conservé.</summary>
@@ -232,8 +246,9 @@ public class VenteVue : ContentView
                 _mode.Liste.SelectedIndex = 0;
                 _quantite.Clear();
                 _produit.Selection = null;
-                await Charger();
             }
+            // Même après un refus : le stock a pu changer sur un autre appareil.
+            await Charger();
         }
         finally
         {

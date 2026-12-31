@@ -75,9 +75,12 @@
                     </ComboBox>
                 </StackPanel>
 
-                <Button x:Name="BoutonValider" DockPanel.Dock="Bottom" Content="Valider la vente"
-                        Padding="16,12" FontSize="14" VerticalAlignment="Bottom"
-                        Click="BoutonValider_Click"/>
+                <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+                    <Button x:Name="BoutonViderPanier" Content="Vider le panier" Style="{StaticResource BoutonSecondaire}"
+                            Margin="0,0,0,8" Click="BoutonViderPanier_Click"/>
+                    <Button x:Name="BoutonValider" Content="Valider la vente"
+                            Padding="16,12" FontSize="14" Click="BoutonValider_Click"/>
+                </StackPanel>
                 <Grid/>
             </DockPanel>
         </Border>

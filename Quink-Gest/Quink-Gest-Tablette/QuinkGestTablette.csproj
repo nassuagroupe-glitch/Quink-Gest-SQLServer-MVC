@@ -17,8 +17,8 @@
 
 		<ApplicationTitle>QuinkGest</ApplicationTitle>
 		<ApplicationId>com.quinkgest.tablette</ApplicationId>
-		<ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
-		<ApplicationVersion>5</ApplicationVersion>
+		<ApplicationDisplayVersion>1.5.1</ApplicationDisplayVersion>
+		<ApplicationVersion>6</ApplicationVersion>
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 
 		<!-- Élagage partiel : seules les bibliothèques marquées « trimmable » sont réduites ;
