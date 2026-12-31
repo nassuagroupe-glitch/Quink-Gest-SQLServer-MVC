@@ -8,6 +8,7 @@
     <RootNamespace>QuinkGest</RootNamespace>
     <AssemblyName>Quink-Gest</AssemblyName>
     <ApplicationTitle>Quink-Gest</ApplicationTitle>
+    <Version>1.5.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
