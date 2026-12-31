@@ -2,6 +2,7 @@ using Microsoft.Maui.Controls.Shapes;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
 using QuinkGest.Models.Database;
+using QuinkGest.Tablette.Licence;
 using QuinkGest.Tablette.Pages;
 using QuinkGest.Tablette.Ui;
 using static QuinkGest.Tablette.Vues.Module;
@@ -77,12 +78,19 @@ public class ParametresVue : ContentView
         var donnees = await Boites.Base(() => (_controller.ChargerParametres(), _controller.ChargerTousLesUtilisateurs()));
         if (donnees.Item1 == null) return;
         var p = donnees.Item1;
-        _nomCommerce.Text = p.NomCommerce;
+        ChampNomLicence(_nomCommerce, p.NomCommerce);
         _adresse.Text = p.Adresse;
         _telephone.Text = p.Telephone;
         _devise.Text = p.Devise;
         _logo = p.LogoChemin;
         _grille.Source = donnees.Item2;
+    }
+
+    /// <summary>Le nom d'un magasin licencié vient de sa licence : il est affiché sans pouvoir être modifié.</summary>
+    internal static void ChampNomLicence(ChampTexte champ, string nom)
+    {
+        champ.Text = LicenceAppareil.NomImpose ?? nom;
+        champ.IsEnabled = LicenceAppareil.NomImpose == null;
     }
 
     private async Task EnregistrerParametres()
@@ -197,7 +205,7 @@ public class EtablissementVue : ContentView
     {
         _parametres = await Boites.Base(_controller.ChargerParametres);
         if (_parametres == null) return;
-        _nomCommerce.Text = _parametres.NomCommerce;
+        ParametresVue.ChampNomLicence(_nomCommerce, _parametres.NomCommerce);
         _adresse.Text = _parametres.Adresse;
         _telephone.Text = _parametres.Telephone;
     }

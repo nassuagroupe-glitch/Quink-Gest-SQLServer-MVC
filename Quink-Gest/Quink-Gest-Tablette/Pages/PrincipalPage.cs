@@ -1,6 +1,8 @@
 ﻿using Microsoft.Maui.Controls.Shapes;
 using QuinkGest.Controllers;
+using QuinkGest.Licences;
 using QuinkGest.Models;
+using QuinkGest.Tablette.Licence;
 using QuinkGest.Tablette.Ui;
 using QuinkGest.Tablette.Vues;
 
@@ -22,6 +24,9 @@ public class PrincipalPage : ContentPage
     private View? _menu;
     private Label? _titreBarre;
     private Button? _vendre;
+    private readonly Label _texteLicence = U.Texte("", 13, null, true);
+    private readonly Border _bandeauLicence;
+    private readonly Label _magasin = U.Texte("", 11, Color.FromArgb("#94A3B8"));
     private string _cleActive = "";
     private VenteVue? _vueVente; // conservée pour ne pas perdre le panier en changeant de module
 
@@ -44,26 +49,36 @@ public class PrincipalPage : ContentPage
             ["Relances"] = () => new RelancesVue(),
             ["Alertes"] = () => new AlertesStockVue(),
             ["Parametres"] = () => new ParametresVue(_utilisateur),
-            ["Etablissement"] = () => new EtablissementVue()
+            ["Etablissement"] = () => new EtablissementVue(),
+            ["Licence"] = () => new LicenceVue(ActualiserLicence)
         };
+
+        _texteLicence.LineBreakMode = LineBreakMode.WordWrap;
+        _bandeauLicence = new Border { StrokeThickness = 0, Padding = Ecran.Selon(new Thickness(28, 10), new Thickness(12, 8)), Content = _texteLicence };
+        var toucherLicence = new TapGestureRecognizer();
+        toucherLicence.Tapped += (_, _) => Naviguer("Licence");
+        _bandeauLicence.GestureRecognizers.Add(toucherLicence);
+        var zone = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) } };
+        zone.Add(_bandeauLicence, 0, 0);
+        zone.Add(_zoneContenu, 0, 1);
 
         if (Ecran.Telephone)
         {
-            Content = DispositionTelephone();
+            Content = DispositionTelephone(zone);
             Naviguer("TableauDeBord");
             return;
         }
 
         var grille = new Grid { ColumnDefinitions = { new ColumnDefinition(248), new ColumnDefinition(GridLength.Star) } };
         grille.Add(CreerMenu(), 0);
-        grille.Add(_zoneContenu, 1);
+        grille.Add(zone, 1);
         Content = grille;
 
         Naviguer("TableauDeBord");
     }
 
     /// <summary>Téléphone : barre du haut (☰, module affiché, vente rapide), contenu, et menu coulissant par-dessus.</summary>
-    private View DispositionTelephone()
+    private View DispositionTelephone(View zone)
     {
         var ouvrir = U.BoutonBarre("☰", (_, _) => OuvrirMenu());
         ouvrir.FontSize = 18;
@@ -102,7 +117,7 @@ public class PrincipalPage : ContentPage
 
         var page = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) } };
         page.Add(barre, 0, 0);
-        page.Add(_zoneContenu, 0, 1);
+        page.Add(zone, 0, 1);
         page.Add(_tiroir, 0, 0);
         Grid.SetRowSpan(_tiroir, 2);
         return page;
@@ -164,7 +179,7 @@ public class PrincipalPage : ContentPage
                 new VerticalStackLayout
                 {
                     VerticalOptions = LayoutOptions.Center,
-                    Children = { U.Texte("QuinkGest", 16, Colors.White, true), U.Texte("Gestion de quincaillerie", 11, Color.FromArgb("#94A3B8")) }
+                    Children = { U.Texte("QuinkGest", 16, Colors.White, true), _magasin }
                 }
             }
         };
@@ -204,6 +219,7 @@ public class PrincipalPage : ContentPage
         Section("ADMINISTRATION");
         Element("Parametres", "Paramètres", "icone_parametres.png");
         Element("Etablissement", "Établissement", "icone_etablissement.png");
+        Element("Licence", "Licence", "icone_licence.png");
 
         // Utilisateur + déconnexion
         var nom = string.IsNullOrWhiteSpace(_utilisateur.NomComplet) ? _utilisateur.NomUtilisateur : _utilisateur.NomComplet;
@@ -258,6 +274,7 @@ public class PrincipalPage : ContentPage
         if (_titreBarre != null) _titreBarre.Text = _elements[cle].Libelle;
         if (_vendre != null) _vendre.IsVisible = cle != "Vente";
         _ = FermerMenu();
+        ActualiserLicence();
         try
         {
             _zoneContenu.Content = fabrique();
@@ -266,6 +283,23 @@ public class PrincipalPage : ContentPage
         {
             _ = Boites.Message("Erreur", $"Impossible d'ouvrir ce module : {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Bandeau de licence : sur tous les modules une fois expirée (dès l'ouverture d'une vente), sinon sur le
+    /// tableau de bord pendant l'essai et les derniers jours. Le toucher ouvre la page Licence.
+    /// </summary>
+    private void ActualiserLicence()
+    {
+        var e = LicenceAppareil.Etat;
+        _magasin.Text = e.Magasin ?? "Gestion de quincaillerie";
+        _magasin.LineBreakMode = LineBreakMode.TailTruncation;
+        var expiree = e.Statut == StatutLicence.Expiree;
+        _bandeauLicence.IsVisible = _cleActive != "Licence"
+            && (expiree || _cleActive == "TableauDeBord" && (e.Statut == StatutLicence.Essai || e.FinProche));
+        _texteLicence.Text = expiree ? $"{e.Resume}. Touchez ici pour activer." : $"{e.Resume} · Activer";
+        (_bandeauLicence.BackgroundColor, _texteLicence.TextColor) = expiree ? (Couleurs.DangerDoux, Couleurs.Danger)
+            : e.FinProche ? (Couleurs.AvertissementDoux, Color.FromArgb("#B45309")) : (Couleurs.PrimaireDoux, Couleurs.Primaire);
     }
 
     private View OuvrirVente()

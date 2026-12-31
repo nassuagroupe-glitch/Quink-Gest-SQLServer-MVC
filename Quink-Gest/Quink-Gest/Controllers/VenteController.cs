@@ -50,6 +50,11 @@ namespace QuinkGest.Controllers
             if (_panier.Count == 0)
                 return (false, "Le panier est vide", null);
 
+            // Un crédit doit toujours pouvoir être relancé : il faut un client du fichier Clients.
+            if (modePaiement == "Crédit" && clientId == null)
+                return (false, "Pour une vente à crédit, choisissez un client enregistré. " +
+                               "S'il est nouveau, ajoutez-le d'abord dans Clients : le panier est conservé.", null);
+
             var vente = new Vente
             {
                 Numero = "QG-" + DateTime.Now.ToString("yyyyMMddHHmmss"),

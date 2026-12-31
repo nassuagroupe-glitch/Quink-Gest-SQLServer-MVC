@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Générateur de licences, réservé au vendeur : ne jamais le remettre à un client. -->
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<RootNamespace>QuinkGest.Generateur</RootNamespace>
+		<AssemblyName>Generateur-Licences-QuinkGest</AssemblyName>
+		<ApplicationIcon>generateur.ico</ApplicationIcon>
+		<Version>1.0.0</Version>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Quink-Gest-Licence\QuinkGestLicence.csproj" />
+	</ItemGroup>
+
+</Project>

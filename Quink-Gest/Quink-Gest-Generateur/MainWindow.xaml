@@ -1,0 +1,78 @@
+<Window x:Class="QuinkGest.Generateur.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Générateur de licences QuinkGest" Width="1120" Height="720" MinWidth="920" MinHeight="620"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13" Background="#F3F5F9">
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="390"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <Border Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="20">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Nouvelle licence" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock Text="Une licence par magasin, pour tous ses appareils." Foreground="#475569" Margin="0,2,0,0"/>
+
+                    <Button Content="Coller le message du client" Style="{StaticResource Secondaire}" Click="CollerDemande_Click" Margin="0,14,0,0"/>
+
+                    <TextBlock Text="Numéro affiché dans l'appli (QG-XXXX-XXXX)" Style="{StaticResource Libelle}"/>
+                    <TextBox x:Name="ChampNumero" Padding="6" CharacterCasing="Upper" LostFocus="ChampNumero_LostFocus"/>
+                    <TextBlock Text="Nom du magasin (affiché dans l'appli, non modifiable)" Style="{StaticResource Libelle}"/>
+                    <TextBox x:Name="ChampMagasin" Padding="6" MaxLength="60"/>
+                    <TextBlock Text="Formule" Style="{StaticResource Libelle}"/>
+                    <ComboBox x:Name="ChampFormule" Padding="6" SelectionChanged="Periode_Changee"/>
+                    <TextBlock Text="Début de la licence" Style="{StaticResource Libelle}"/>
+                    <DatePicker x:Name="ChampDebut" SelectedDateChanged="Periode_Changee"/>
+                    <TextBlock x:Name="TexteFin" Margin="0,6,0,0" Foreground="#2563EB" FontWeight="SemiBold"/>
+
+                    <Button Content="Créer le code" Style="{StaticResource Principal}" Click="Creer_Click" Margin="0,16,0,0"/>
+                    <TextBlock x:Name="TexteMessage" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    <TextBox x:Name="ChampCode" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                             Padding="6" MinHeight="84" Margin="0,10,0,0" Background="#F8FAFC"/>
+                    <Button x:Name="BoutonCopier" Content="Copier la réponse pour le client" Style="{StaticResource Secondaire}"
+                            Click="CopierReponse_Click" IsEnabled="False" Margin="0,8,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Border Grid.Column="2" Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="20">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Historique" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TexteTotal" Foreground="#475569" VerticalAlignment="Center" Margin="12,3,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="Rechercher" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="ChampRecherche" Width="170" Padding="6" TextChanged="Recherche_Changee"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border DockPanel.Dock="Bottom" Background="#FFFBEB" CornerRadius="8" Padding="12" Margin="0,12,0,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Sauvegarder…" Style="{StaticResource Secondaire}" Click="Sauvegarder_Click" Margin="12,0,0,0"/>
+                        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Text="Gardez une copie de la clé et de l'historique sur une clé USB. Sans la clé, plus aucun code ne pourra être créé. Ne la donnez à personne."/>
+                    </DockPanel>
+                </Border>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button x:Name="BoutonRecopier" Content="Recopier la réponse" Style="{StaticResource Secondaire}" Click="Recopier_Click" IsEnabled="False"/>
+                    <Button x:Name="BoutonReemettre" Content="Réémettre gratuitement" Style="{StaticResource Secondaire}" Click="Reemettre_Click" IsEnabled="False" Margin="8,0,0,0"
+                            ToolTip="Nouveau code avec la même date de fin, par exemple si la date du téléphone était fausse."/>
+                </StackPanel>
+                <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" BorderBrush="#E2E8F0" Background="White"
+                          RowHeight="32" SelectionChanged="Grille_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding DateTexte, Mode=OneWay}" Width="115"/>
+                        <DataGridTextColumn Header="Magasin" Binding="{Binding Magasin, Mode=OneWay}" Width="*"/>
+                        <DataGridTextColumn Header="Numéro" Binding="{Binding Numero, Mode=OneWay}" Width="110"/>
+                        <DataGridTextColumn Header="Formule" Binding="{Binding FormuleTexte, Mode=OneWay}" Width="60"/>
+                        <DataGridTextColumn Header="Prix" Binding="{Binding PrixTexte, Mode=OneWay}" Width="100"/>
+                        <DataGridTextColumn Header="Fin" Binding="{Binding FinTexte, Mode=OneWay}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -19,6 +19,7 @@ public sealed class ConnexionSql(DbConnection connexion) : IDisposable
 public sealed class SqlCommand : IDisposable
 {
     private readonly DbCommand _commande;
+    private string _sql = "";
 
     public SqlCommand(DbCommand commande)
     {
@@ -30,17 +31,29 @@ public sealed class SqlCommand : IDisposable
 
     public string CommandText
     {
-        set => _commande.CommandText = _commande is SqliteCommand ? TraductionSqlite.Traduire(value) : value;
+        set
+        {
+            _commande.CommandText = _commande is SqliteCommand ? TraductionSqlite.Traduire(value) : value;
+            _sql = value;
+        }
     }
 
     public DbTransaction? Transaction { set => _commande.Transaction = value; }
 
-    public int ExecuteNonQuery() => _commande.ExecuteNonQuery();
+    public int ExecuteNonQuery() => Verifiee().ExecuteNonQuery();
 
     // SQLite renvoie les entiers sur 64 bits ; les repositories attendent des int, comme SQL Server.
-    public object ExecuteScalar() => _commande.ExecuteScalar() switch { long l => (int)l, null => DBNull.Value, var v => v };
+    public object ExecuteScalar() => Verifiee().ExecuteScalar() switch { long l => (int)l, null => DBNull.Value, var v => v };
 
-    public SqlDataReader ExecuteReader() => new(_commande.ExecuteReader());
+    public SqlDataReader ExecuteReader() => new(Verifiee().ExecuteReader());
+
+    /// <summary>Seul passage vers la base : une écriture est refusée si la licence est expirée.</summary>
+    private DbCommand Verifiee()
+    {
+        VerrouLicence.Verifier(_sql);
+        return _commande;
+    }
+
     public void Dispose() => _commande.Dispose();
 }
 

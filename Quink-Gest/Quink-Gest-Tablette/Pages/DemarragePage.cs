@@ -25,6 +25,7 @@ public class DemarragePage : ContentPage
         _lance = true;
         try
         {
+            await Task.Run(Licence.LicenceAppareil.Demarrer);
             await ConfigurationServeur.Demarrer();
             // Base locale neuve : la première connexion crée le compte du gérant.
             var premiere = DatabaseHelper.EstLocale && await Task.Run(() => new ParametreController().ChargerTousLesUtilisateurs().Count == 0);

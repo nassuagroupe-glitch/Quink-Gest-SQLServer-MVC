@@ -17,8 +17,8 @@
 
 		<ApplicationTitle>QuinkGest</ApplicationTitle>
 		<ApplicationId>com.quinkgest.tablette</ApplicationId>
-		<ApplicationDisplayVersion>1.4.0</ApplicationDisplayVersion>
-		<ApplicationVersion>3</ApplicationVersion>
+		<ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
+		<ApplicationVersion>5</ApplicationVersion>
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 
 		<!-- Élagage partiel : seules les bibliothèques marquées « trimmable » sont réduites ;
@@ -40,6 +40,11 @@
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_produits.png" ForegroundScale="1.0" Color="#FFFFFF" />
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0F172A" BaseSize="128,128" />
 		<MauiImage Include="Resources\Images\*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Essai de 35 jours et licence par magasin (clé publique seulement). -->
+		<ProjectReference Include="..\Quink-Gest-Licence\QuinkGestLicence.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

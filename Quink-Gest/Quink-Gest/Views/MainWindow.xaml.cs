@@ -39,7 +39,7 @@ namespace QuinkGest.Views
             _pages = new Dictionary<RadioButton, Func<FrameworkElement>>
             {
                 [MenuTableauDeBord] = CreerTableauDeBord,
-                [MenuVente] = () => _pageVente ??= new VentePage(_utilisateurConnecte),
+                [MenuVente] = OuvrirVente,
                 [MenuProduits] = () => new ProduitsPage(),
                 [MenuClients] = () => new ClientsPage(),
                 [MenuFournisseurs] = () => new FournisseursPage(),
@@ -96,6 +96,14 @@ namespace QuinkGest.Views
                 MessageBox.Show($"Impossible d'ouvrir « {element.Content} » : {ex.Message}", "Erreur",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+
+        /// <summary>Au retour sur la vente, les listes sont rechargées (client ou produit ajouté entre-temps).</summary>
+        private FrameworkElement OuvrirVente()
+        {
+            if (_pageVente == null) _pageVente = new VentePage(_utilisateurConnecte);
+            else _pageVente.Actualiser();
+            return _pageVente;
         }
 
         private FrameworkElement CreerTableauDeBord()

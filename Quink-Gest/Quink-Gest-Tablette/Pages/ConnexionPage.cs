@@ -270,7 +270,9 @@ public class ConnexionPage : ContentPage
             var controleur = new ParametreController();
             var (succes, message) = await Task.Run(() =>
                 // Compte déjà créé par un essai précédent : on passe directement à la connexion.
-                controleur.ChargerTousLesUtilisateurs().Count > 0 ? (true, "") : controleur.CreerUtilisateur(nom, motDePasse, nom, "gerant"));
+                controleur.ChargerTousLesUtilisateurs().Count > 0 ? (true, "") : 
+                // Permis même si l'essai est terminé : sans compte, l'écran d'activation serait inaccessible.
+                Models.Repository.VerrouLicence.SansVerrou(() => controleur.CreerUtilisateur(nom, motDePasse, nom, "gerant")));
             if (!succes) AfficherErreur(message);
             return succes;
         }

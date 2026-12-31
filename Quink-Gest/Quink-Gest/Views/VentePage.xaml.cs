@@ -1,4 +1,7 @@
-﻿using System.Windows;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
 using QuinkGest.Controllers;
 using QuinkGest.Models;
@@ -23,6 +26,22 @@ namespace QuinkGest.Views
             ChampProduit.ItemsSource = _produitController.ChargerTousLesProduits();
             ChampClient.ItemsSource = _clientController.ChargerTousLesClients();
             RafraichirTotal();
+        }
+
+        /// <summary>Recharge produits, stocks et clients (retour sur la page) ; panier et saisie sont conservés.</summary>
+        public void Actualiser()
+        {
+            var produitId = (ChampProduit.SelectedItem as Produit)?.Id;
+            var produits = _produitController.ChargerTousLesProduits();
+            ChampProduit.ItemsSource = produits;
+            ChampProduit.SelectedItem = produits.FirstOrDefault(p => p.Id == produitId);
+
+            var clientId = (ChampClient.SelectedItem as Client)?.Id;
+            var nomSaisi = ChampClient.Text;
+            var clients = _clientController.ChargerTousLesClients();
+            ChampClient.ItemsSource = clients;
+            ChampClient.SelectedItem = clients.FirstOrDefault(c => c.Id == clientId);
+            if (ChampClient.SelectedItem == null) ChampClient.Text = nomSaisi;
         }
 
         private void RafraichirTotal()
@@ -54,7 +73,10 @@ namespace QuinkGest.Views
         {
             var modePaiement = (ChampModePaiement.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Espèces";
 
-            var clientSelectionne = ChampClient.SelectedItem as Client;
+            // Un nom tapé au clavier est rattaché au client enregistré du même nom.
+            var clientSelectionne = ChampClient.SelectedItem as Client
+                ?? (ChampClient.ItemsSource as IEnumerable<Client>)?.FirstOrDefault(c =>
+                    string.Equals(c.Nom.Trim(), ChampClient.Text.Trim(), StringComparison.CurrentCultureIgnoreCase));
             var clientNom = clientSelectionne?.Nom ?? ChampClient.Text;
 
             var (succes, message, venteId) = _controller.ValiderVente(

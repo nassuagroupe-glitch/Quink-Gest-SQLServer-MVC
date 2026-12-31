@@ -11,6 +11,7 @@ public static class MauiProgram
         // Champs sans le soulignement Android : le cadre arrondi est dessiné par ChampTexte / ChampListe.
         var transparent = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
         Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("SansFilet", (h, _) => h.PlatformView.BackgroundTintList = transparent);
+        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("SansFilet", (h, _) => h.PlatformView.BackgroundTintList = transparent);
         Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("SansFilet", (h, _) => h.PlatformView.BackgroundTintList = transparent);
         Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("SansFilet", (h, _) => h.PlatformView.BackgroundTintList = transparent);
 
